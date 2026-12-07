@@ -28,39 +28,33 @@
     </div>
   </header>
   <main>
-    <section class="page-head"><div class="wrap"><h1>Sample price by kilogram</h1><p class="lead">Choose a country and enter kilograms. The result is a sample, not the B&amp;B rate card.</p></div></section>
+    <section class="page-head"><div class="wrap"><h1>Price by kilogram</h1><p class="lead">Export tariff from Vietnam, effective 16 March 2026. Choose a country and a weight.</p></div></section>
     <section class="section"><div class="wrap row-tools">
       <form class="panel" id="quote-form">
-        <p class="note">Sample price. This is not the B&amp;B rate card.</p>
+        <p class="note">The file price does not include the ESS, the weekly fuel surcharge, or VAT 8%.</p>
         <div class="field"><label for="country">Destination</label>
-          <select id="country" name="country">
-            <option value="">Choose</option>
-            <option value="US">United States</option><option value="CA">Canada</option><option value="AU">Australia</option>
-            <option value="GB">United Kingdom</option><option value="DE">Germany</option>
-            <option value="KR">South Korea</option><option value="JP">Japan</option>
-          </select>
+          <select id="country" name="country"><option value="">Choose</option></select>
+        </div>
+        <div class="field"><label for="kind">Contents</label>
+          <select id="kind" name="kind"><option value="parcel">Parcel</option><option value="doc">Documents, up to 2 kg</option></select>
         </div>
         <div class="field"><label for="weight">Kilograms</label><input id="weight" name="weight" inputmode="decimal" placeholder="Example: 5"></div>
         <label class="check"><input type="checkbox" name="vat"> Add 8% VAT as a preview</label>
-        <p><button class="btn" type="submit">Show sample price</button></p>
+        <p><button class="btn" type="submit">Show the rate</button></p>
       </form>
       <div class="result" id="quote-result"><p>Choose a country and enter kilograms.</p></div>
     </div>
     <div class="wrap prose" style="margin-top:28px">
-      <h2>Questions</h2>
-      <h3>Is this the B&amp;B rate card?</h3>
-      <p>No. Sample figures exist for the United States, Canada, Australia, the United Kingdom and Germany. South Korea, Japan and every other country are quoted by phone on 0941 192 193.</p>
-      <h3>What does the VAT box do?</h3>
-      <p>It multiplies the sample by 1.08 so you can see the figure. It is not a tax invoice.</p>
-      <h3>What about express?</h3>
-      <p>Express changes with the carrier’s fuel surcharge. Call to confirm.</p>
-      <h3>Over 500 kg, or sea freight?</h3>
-      <p>The box stops at 500 kg. Heavier lots and sea freight are quoted by phone. There is no sea rate card on the website.</p>
+      <h2>How the table works</h2>
+      <p>Amounts are in dong. A fraction of a kilogram takes the next higher weight. Documents over 2 kg use the parcel rate. Duty is not included. Above 30 kg the rate is a per-kilogram figure for 30–70 kg, above 70 kg up to 300 kg, or above 300 kg.</p>
+      <p>China has two zones. One covers the areas named in the file: Shenzhen, Fuzhou, South China, Chaoshan and Huizhou, the Zhujiang delta, Guangzhou, Dongguan, Fujian and Henan. The other covers the rest of China.</p>
+      <p>Sea freight is not in this table. Call 0941 192 193 to confirm the surcharges.</p>
     </div></section>
   </main>
   <footer class="site"><div class="wrap foot-bar-inner"><span>© 2026 B &amp; B INTERNATIONAL EXPRESS CO., LTD</span><nav><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="claims.html">Claims</a><a href="complaints.html">Complaints</a><a href="contact.html">Contact</a></nav></div></footer>
   <div class="callbar"><a class="btn" href="tel:0941192193">Call</a><a class="btn light" href="https://zalo.me/0941192193" target="_blank" rel="noopener">Zalo</a></div>
   <script src="../js/site.js"></script>
+  <script src="../js/tariff-data.js"></script>
   <script src="../js/quote.js"></script>
 </body>
 </html>
