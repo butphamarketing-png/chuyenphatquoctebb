@@ -1,35 +1,280 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const root = path.resolve(__dirname);
+const dataDir = path.join(root, "data");
 const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
   ".png": "image/png",
-  ".json": "application/json"
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon"
 };
+const sessions = new Set();
 
-const server = http.createServer((req, res) => {
-  const url = decodeURIComponent(req.url.split("?")[0]);
-  const rel = url.endsWith("/") ? `${url}index.html` : url;
-  const file = path.resolve(root, `.${rel}`);
-  if (!file.toLowerCase().startsWith(root.toLowerCase())) {
-    res.writeHead(403);
-    res.end("Forbidden");
+function adminFile() {
+  return path.join(dataDir, "admin.json");
+}
+
+function ensureAdmin() {
+  fs.mkdirSync(dataDir, { recursive: true });
+  if (fs.existsSync(adminFile())) return;
+  const password = crypto.randomBytes(4).toString("hex");
+  fs.writeFileSync(adminFile(), JSON.stringify({ password }, null, 2));
+  console.log("admin password " + password);
+}
+
+function readJson(file, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    return fallback;
+  }
+}
+
+function safeFile(rel, ext) {
+  const clean = String(rel || "").replace(/\\/g, "/").replace(/^\/+/, "");
+  if (!clean || clean.includes("\0") || clean.split("/").includes("..")) return null;
+  if (ext && path.extname(clean).toLowerCase() !== ext) return null;
+  const file = path.resolve(root, clean);
+  if (!file.toLowerCase().startsWith(root.toLowerCase() + path.sep) && file.toLowerCase() !== root.toLowerCase()) return null;
+  return file;
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > 2_000_000) {
+        reject(new Error("too large"));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      const raw = Buffer.concat(chunks).toString("utf8");
+      if (!raw) {
+        resolve({});
+        return;
+      }
+      try {
+        resolve(JSON.parse(raw));
+      } catch (error) {
+        reject(new Error("bad json"));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function send(res, status, body, type) {
+  const payload = Buffer.isBuffer(body) || typeof body === "string" ? body : JSON.stringify(body);
+  res.writeHead(status, { "Content-Type": type || "application/json; charset=utf-8", "Cache-Control": "no-store" });
+  res.end(payload);
+}
+
+function authed(req) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  return token && sessions.has(token);
+}
+
+function listHtml(dir, base) {
+  const out = [];
+  for (const name of fs.readdirSync(dir)) {
+    if (name === "node_modules" || name.startsWith(".")) continue;
+    const full = path.join(dir, name);
+    if (fs.statSync(full).isDirectory()) out.push(...listHtml(full, base));
+    else if (name.endsWith(".html")) {
+      const rel = path.relative(base, full).replace(/\\/g, "/");
+      const html = fs.readFileSync(full, "utf8");
+      const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [, ""])[1].replace(/<[^>]+>/g, "").trim();
+      out.push({ path: rel, title });
+    }
+  }
+  return out;
+}
+
+function replaceAcross(from, to) {
+  if (!from || from === to || from.length < 4) return 0;
+  let files = 0;
+  function walk(dir) {
+    for (const name of fs.readdirSync(dir)) {
+      if (name === "node_modules" || name === "data" || name.startsWith(".")) continue;
+      const full = path.join(dir, name);
+      if (fs.statSync(full).isDirectory()) {
+        walk(full);
+        continue;
+      }
+      const ext = path.extname(name).toLowerCase();
+      if (ext !== ".html" && ext !== ".js" && ext !== ".css") continue;
+      const text = fs.readFileSync(full, "utf8");
+      if (!text.includes(from)) continue;
+      fs.writeFileSync(full, text.split(from).join(to));
+      files += 1;
+    }
+  }
+  walk(root);
+  return files;
+}
+
+ensureAdmin();
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://127.0.0.1");
+  if (url.pathname.startsWith("/api/")) {
+    try {
+      await api(req, res, url);
+    } catch (error) {
+      send(res, 400, { error: error.message || "error" });
+    }
+    return;
+  }
+  const rel = decodeURIComponent(url.pathname);
+  const name = rel.endsWith("/") ? `${rel}index.html` : rel;
+  const file = safeFile(name.slice(1));
+  if (!file) {
+    send(res, 403, "Forbidden", "text/plain; charset=utf-8");
     return;
   }
   fs.readFile(file, (err, data) => {
     if (err) {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Not found");
+      send(res, 404, "Not found", "text/plain; charset=utf-8");
       return;
     }
-    res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" });
-    res.end(data);
+    send(res, 200, data, types[path.extname(file).toLowerCase()] || "application/octet-stream");
   });
 });
+
+async function api(req, res, url) {
+  if (url.pathname === "/api/login" && req.method === "POST") {
+    const body = await readBody(req);
+    const saved = readJson(adminFile(), {});
+    const given = String(body.password || "");
+    const expected = String(saved.password || "");
+    const same = given.length === expected.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+    if (!same) {
+      send(res, 401, { error: "Sai mật khẩu." });
+      return;
+    }
+    const token = crypto.randomBytes(24).toString("hex");
+    sessions.add(token);
+    send(res, 200, { token });
+    return;
+  }
+  if (url.pathname === "/api/leads" && req.method === "POST") {
+    const body = await readBody(req);
+    const file = path.join(dataDir, "leads.json");
+    const leads = readJson(file, []);
+    if (body.remove != null) {
+      if (!authed(req)) {
+        send(res, 401, { error: "Chưa đăng nhập." });
+        return;
+      }
+      leads.splice(Number(body.remove), 1);
+    } else if (String(body.name || "").trim() && String(body.phone || "").trim()) {
+      leads.push({
+        name: String(body.name || "").slice(0, 120),
+        phone: String(body.phone || "").slice(0, 30),
+        email: String(body.email || "").slice(0, 120),
+        need: String(body.need || "").slice(0, 80),
+        note: String(body.note || "").slice(0, 1000),
+        at: new Date().toISOString()
+      });
+    }
+    fs.writeFileSync(file, JSON.stringify(leads, null, 2));
+    send(res, 200, { ok: true });
+    return;
+  }
+  if (!authed(req)) {
+    send(res, 401, { error: "Chưa đăng nhập." });
+    return;
+  }
+  if (url.pathname === "/api/pages" && req.method === "GET") {
+    const pages = listHtml(root, root).filter((page) => page.path !== "quan-tri.html");
+    pages.sort((a, b) => a.path.localeCompare(b.path, "vi"));
+    send(res, 200, { pages });
+    return;
+  }
+  if (url.pathname === "/api/page" && req.method === "GET") {
+    const file = safeFile(url.searchParams.get("path"), ".html");
+    if (!file || !fs.existsSync(file) || path.basename(file) === "quan-tri.html") {
+      send(res, 404, { error: "Không thấy trang." });
+      return;
+    }
+    const html = fs.readFileSync(file, "utf8");
+    const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [, ""])[1];
+    const main = (html.match(/<main>([\s\S]*?)<\/main>/i) || [, ""])[1];
+    send(res, 200, { title, main });
+    return;
+  }
+  if (url.pathname === "/api/page" && req.method === "POST") {
+    const body = await readBody(req);
+    const file = safeFile(body.path, ".html");
+    if (!file || path.basename(file) === "quan-tri.html" || !fs.existsSync(file)) {
+      send(res, 404, { error: "Không lưu trang này." });
+      return;
+    }
+    const title = String(body.title || "").replace(/[<>]/g, "");
+    const main = String(body.main || "");
+    if (!title || !main.trim()) {
+      send(res, 400, { error: "Tiêu đề và nội dung không được trống." });
+      return;
+    }
+    const html = fs.readFileSync(file, "utf8");
+    if (!/<main>[\s\S]*?<\/main>/i.test(html) || !/<title>[\s\S]*?<\/title>/i.test(html)) {
+      send(res, 400, { error: "Trang này không có khối nội dung để sửa." });
+      return;
+    }
+    const next = html
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
+      .replace(/<main>[\s\S]*?<\/main>/i, `<main>${main}</main>`);
+    fs.writeFileSync(file, next);
+    send(res, 200, { ok: true });
+    return;
+  }
+  if (url.pathname === "/api/settings" && req.method === "GET") {
+    send(res, 200, readJson(path.join(dataDir, "site.json"), { items: [] }));
+    return;
+  }
+  if (url.pathname === "/api/settings" && req.method === "POST") {
+    const body = await readBody(req);
+    const file = path.join(dataDir, "site.json");
+    const current = readJson(file, { items: [] });
+    const incoming = Array.isArray(body.items) ? body.items : [];
+    const items = current.items.map((item) => {
+      const next = incoming.find((row) => row.id === item.id);
+      const value = next ? String(next.value || "").trim() : item.value;
+      return value ? { ...item, value } : item;
+    });
+    let changed = 0;
+    current.items
+      .slice()
+      .sort((a, b) => b.value.length - a.value.length)
+      .forEach((item) => {
+        const value = items.find((row) => row.id === item.id).value;
+        if (value !== item.value) changed += replaceAcross(item.value, value);
+      });
+    fs.writeFileSync(file, JSON.stringify({ items }, null, 2));
+    send(res, 200, { ok: true, files: changed, items });
+    return;
+  }
+  if (url.pathname === "/api/leads" && req.method === "GET") {
+    send(res, 200, { leads: readJson(path.join(dataDir, "leads.json"), []) });
+    return;
+  }
+  send(res, 404, { error: "Không có." });
+}
 
 server.listen(4173, "127.0.0.1", () => {
   console.log("ready 4173");

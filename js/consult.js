@@ -45,8 +45,14 @@
 
     var leads = [];
     try { leads = JSON.parse(localStorage.getItem("bb-leads") || "[]"); } catch (e) { leads = []; }
-    leads.push({ name: name, phone: phone, email: email, need: need, note: note, at: new Date().toISOString() });
+    var lead = { name: name, phone: phone, email: email, need: need, note: note, at: new Date().toISOString() };
+    leads.push(lead);
     localStorage.setItem("bb-leads", JSON.stringify(leads));
+    fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(lead)
+    }).catch(function () {});
     form.reset();
     form.querySelectorAll(".bad").forEach(function (input) { input.classList.remove("bad"); });
     form.querySelectorAll(".field-err").forEach(function (note) { note.textContent = ""; });
