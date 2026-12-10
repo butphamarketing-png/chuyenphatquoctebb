@@ -556,9 +556,9 @@ footer.site h3::after {
 .callbar {
   display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   background: #fff; border-top: 1px solid var(--line); padding: 8px 12px;
-  grid-template-columns: 1fr 1fr; gap: 8px;
+  grid-template-columns: 1fr 1fr auto; gap: 8px;
 }
-.callbar a { text-align: center; }
+.callbar a { text-align: center; font-size: 14px; padding: 10px 8px; }
 
 @media (max-width: 1040px) {
   .menu-btn { display: grid; place-items: center; }

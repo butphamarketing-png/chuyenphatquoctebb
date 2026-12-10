@@ -3,69 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Quản trị | B&amp;B Express</title>
+  <meta name="robots" content="noindex,nofollow">
+  <title>Quản trị website</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-  <header class="top">
-    <div class="inner">
-      <strong>Quản trị B&amp;B Express</strong>
-      <button type="button" id="logout" hidden>Đăng xuất</button>
-    </div>
-  </header>
-  <main id="login" class="panel login">
-    <h1>Đăng nhập</h1>
-    <p class="note">Trang này sửa file của website trên máy đang chạy server. Site công khai đổi sau khi đẩy bản mới.</p>
-    <form id="login-form" class="grid">
-      <label>Mật khẩu<input type="password" name="password" autocomplete="current-password" required></label>
-      <button class="btn" type="submit">Vào quản trị</button>
-      <p class="msg" id="login-msg"></p>
-    </form>
-  </main>
-  <div id="app" class="layout" hidden>
-    <nav class="side">
-      <button type="button" class="on" data-tab="home">Tổng quan</button>
-      <button type="button" data-tab="info">Thông tin chung</button>
-      <button type="button" data-tab="pages">Trang và bài viết</button>
-      <button type="button" data-tab="leads">Yêu cầu khách</button>
-    </nav>
-    <section class="panel" id="tab-home">
-      <h1>Tổng quan</h1>
-      <p class="note">Sửa chữ trên toàn site ở mục Thông tin chung. Sửa từng trang ở mục Trang và bài viết.</p>
-      <div class="cards">
-        <article class="card"><span>Số trang</span><b id="count-pages">…</b></article>
-        <article class="card"><span>Yêu cầu đã lưu</span><b id="count-leads">…</b></article>
-        <article class="card"><span>Mục thông tin</span><b id="count-info">…</b></article>
+  <div class="login-screen">
+    <section class="login-left">
+      <div>
+        <p class="kicker">CMS KHÁCH HÀNG</p>
+        <h1>Đăng nhập CMS</h1>
+        <p class="lead">Quản lý website B&amp;B Express — nội dung, tuyến gửi và yêu cầu báo giá.</p>
+        <form id="login-form">
+          <label>Email quản trị<input name="email" type="email" value="butphamarketing@gmail.com" required></label>
+          <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="btn" type="submit">Đăng nhập CMS</button>
+          <p class="msg" id="login-msg"></p>
+        </form>
+        <ul class="ticks">
+          <li>Quản lý website và trang tuyến</li>
+          <li>Sửa bài viết, bảng cước, thông tin nhận hàng</li>
+          <li>Hộp thư yêu cầu báo giá</li>
+          <li>Hỗ trợ kỹ thuật Bứt Phá Marketing</li>
+        </ul>
+      </div>
+      <p class="copy">© Bứt Phá Marketing · B&amp;B Express</p>
+    </section>
+    <section class="login-right">
+      <div class="inner">
+        <p class="agency">BỨT PHÁ MARKETING</p>
+        <h2>QUẢN LÝ MARKETING<br>&amp; WEBSITE</h2>
+        <p class="sub">Dành riêng cho khách hàng Bứt Phá Marketing — B&amp;B Express.</p>
+        <div class="facts">
+          <div class="fact"><span>HOTLINE</span><b>093.741.7982</b></div>
+          <div class="fact"><span>WEBSITE</span><b>butphamarketing.com</b></div>
+          <div class="fact"><span>EMAIL</span><b>butphamarketing@gmail.com</b></div>
+          <div class="fact"><span>ZALO</span><b>093.741.7982</b></div>
+        </div>
+        <div class="services">
+          <article class="service"><strong>Chăm sóc website</strong><span>Cập nhật nội dung, hình ảnh, thông tin nhận hàng.</span></article>
+          <article class="service"><strong>Google Ads</strong><span>Quản lý chiến dịch, ngân sách, chuyển đổi.</span></article>
+          <article class="service"><strong>Nâng cấp website</strong><span>Tính năng mới, cải thiện giao diện.</span></article>
+          <article class="service"><strong>Hộp thư khách</strong><span>Yêu cầu báo giá gửi từ trang chủ.</span></article>
+        </div>
+        <div class="powered"><span>Powered by Bứt Phá Marketing</span><span>Phiên bản CMS</span></div>
       </div>
     </section>
-    <section class="panel" id="tab-info" hidden>
-      <h1>Thông tin chung</h1>
-      <p class="note">Lưu xong, chữ cũ được thay trên mọi trang. Nên đổi từng cụm cho đúng, vì cụm ngắn có thể nằm ở nhiều câu.</p>
-      <form id="info-form" class="grid"></form>
-      <p class="row"><button class="btn" type="submit" form="info-form">Lưu toàn site</button></p>
-      <p class="msg" id="info-msg"></p>
-    </section>
-    <section class="panel" id="tab-pages" hidden>
-      <h1>Trang và bài viết</h1>
-      <p class="note">Chọn trang, sửa tiêu đề và phần nội dung. Phần đầu trang và chân trang giữ nguyên.</p>
-      <label>Tìm trang<input id="page-search" placeholder="Tên file hoặc tiêu đề"></label>
-      <div class="pages" id="page-list"></div>
-      <form id="page-form" class="grid" hidden>
-        <p class="note" id="page-path"></p>
-        <label>Tiêu đề trình duyệt<input name="title" required></label>
-        <label>Nội dung trang<textarea name="main" required></textarea></label>
-        <p class="row">
-          <button class="btn" type="submit">Lưu trang</button>
-          <a class="btn light" id="page-open" href="index.html" target="_blank" rel="noopener">Xem trang</a>
-        </p>
-        <p class="msg" id="page-msg"></p>
-      </form>
-    </section>
-    <section class="panel" id="tab-leads" hidden>
-      <h1>Yêu cầu khách</h1>
-      <p class="note">Yêu cầu gửi khi server này đang chạy. Danh sách nằm trong data/leads.json trên máy này.</p>
-      <div id="lead-table"></div>
+  </div>
+
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><div class="mark">B</div><div><b>BỨT PHÁ MARKETING</b><span>B&amp;B EXPRESS</span></div></div>
+      <nav class="nav" id="nav"></nav>
+      <div class="side-user"><div class="avatar" id="avatar">B</div><div><b id="user-label">Admin</b><div style="font-size:12px;color:#ddd6fe">Khách hàng</div></div><button type="button" id="logout">Đăng xuất</button></div>
+    </aside>
+    <section class="main">
+      <header class="topbar">
+        <div><h1 id="view-title">Tổng quan</h1><p id="view-desc"></p></div>
+        <a class="btn light" href="index.html" target="_blank" rel="noopener">Xem website</a>
+      </header>
+      <div class="view" id="view"></div>
     </section>
   </div>
   <script src="js/admin.js"></script>

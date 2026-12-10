@@ -17,6 +17,7 @@ const types = {
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon"
 };
+const { applyCms } = require("./cms-apply");
 const sessions = new Set();
 
 function adminFile() {
@@ -27,7 +28,7 @@ function ensureAdmin() {
   fs.mkdirSync(dataDir, { recursive: true });
   if (fs.existsSync(adminFile())) return;
   const password = crypto.randomBytes(4).toString("hex");
-  fs.writeFileSync(adminFile(), JSON.stringify({ password }, null, 2));
+  fs.writeFileSync(adminFile(), JSON.stringify({ email: "butphamarketing@gmail.com", password }, null, 2));
   console.log("admin password " + password);
 }
 
@@ -140,6 +141,16 @@ const server = http.createServer(async (req, res) => {
     }
     return;
   }
+  if (url.pathname === "/admin" || url.pathname === "/admin/") {
+    fs.readFile(path.join(root, "quan-tri.html"), (err, data) => {
+      if (err) {
+        send(res, 404, "Not found", "text/plain; charset=utf-8");
+        return;
+      }
+      send(res, 200, data, types[".html"]);
+    });
+    return;
+  }
   const rel = decodeURIComponent(url.pathname);
   const name = rel.endsWith("/") ? `${rel}index.html` : rel;
   const file = safeFile(name.slice(1));
@@ -160,16 +171,19 @@ async function api(req, res, url) {
   if (url.pathname === "/api/login" && req.method === "POST") {
     const body = await readBody(req);
     const saved = readJson(adminFile(), {});
+    const email = String(body.email || "").trim().toLowerCase();
+    const expectedEmail = String(saved.email || "butphamarketing@gmail.com").trim().toLowerCase();
     const given = String(body.password || "");
     const expected = String(saved.password || "");
-    const same = given.length === expected.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected));
-    if (!same) {
-      send(res, 401, { error: "Sai mật khẩu." });
+    const emailOk = email === expectedEmail;
+    const same = given.length === expected.length && expected.length > 0 && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+    if (!emailOk || !same) {
+      send(res, 401, { error: "Sai email hoặc mật khẩu." });
       return;
     }
     const token = crypto.randomBytes(24).toString("hex");
     sessions.add(token);
-    send(res, 200, { token });
+    send(res, 200, { token, email: expectedEmail });
     return;
   }
   if (url.pathname === "/api/leads" && req.method === "POST") {
@@ -271,6 +285,25 @@ async function api(req, res, url) {
   }
   if (url.pathname === "/api/leads" && req.method === "GET") {
     send(res, 200, { leads: readJson(path.join(dataDir, "leads.json"), []) });
+    return;
+  }
+  if (url.pathname === "/api/cms" && req.method === "GET") {
+    send(res, 200, readJson(path.join(dataDir, "cms.json"), {}));
+    return;
+  }
+  if (url.pathname === "/api/cms" && req.method === "POST") {
+    const body = await readBody(req);
+    const file = path.join(dataDir, "cms.json");
+    const current = readJson(file, {});
+    const section = String(body.section || "");
+    if (!section || current[section] === undefined) {
+      send(res, 400, { error: "Không có mục này." });
+      return;
+    }
+    current[section] = body.data;
+    fs.writeFileSync(file, JSON.stringify(current, null, 2));
+    applyCms(root, { [section]: current[section] });
+    send(res, 200, { ok: true, cms: current });
     return;
   }
   send(res, 404, { error: "Không có." });

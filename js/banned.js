@@ -2,13 +2,13 @@
   var cols = ["us", "ca", "au", "gb", "kr", "jp"];
   var en = document.documentElement.lang === "en";
   var labels = en
-    ? { ok: "Accept if declared", call: "Call first", no: "Do not accept" }
-    : { ok: "Nhận nếu khai đúng", call: "Gọi trước", no: "Không nhận" };
+    ? { ok: "Accept if declared", call: "Contact us", no: "Do not accept" }
+    : { ok: "Nhận nếu khai đúng", call: "Liên hệ", no: "Không nhận" };
   var rows = [
     { name: "Quần áo, giày dép", en: "Clothes and shoes", keys: "quan ao giay clothes shoes", us: "ok", ca: "ok", au: "ok", gb: "ok", kr: "ok", jp: "ok" },
     { name: "Sách, tài liệu in", en: "Books and printed papers", keys: "sach tai lieu books paper", us: "ok", ca: "ok", au: "ok", gb: "ok", kr: "ok", jp: "ok" },
-    { name: "Cà phê, trà gói kín", en: "Sealed coffee and tea", keys: "ca phe tra coffee tea", us: "call", ca: "call", au: "call", gb: "call", kr: "call", jp: "call" },
-    { name: "Bánh kẹo đóng gói", en: "Packaged snacks", keys: "banh keo snack", us: "call", ca: "call", au: "call", gb: "call", kr: "call", jp: "call" },
+    { name: "Cà phê, trà gói kín", en: "Sealed coffee and tea", keys: "ca phe tra coffee tea", us: "ok", ca: "ok", au: "ok", gb: "ok", kr: "ok", jp: "ok" },
+    { name: "Bánh kẹo đóng gói", en: "Packaged snacks", keys: "banh keo snack", us: "ok", ca: "ok", au: "ok", gb: "ok", kr: "ok", jp: "ok" },
     { name: "Thịt, ruốc, đồ tươi, hải sản khô", en: "Meat, fresh food, dried seafood", keys: "thit ruoc tuoi hai san meat fresh", us: "no", ca: "no", au: "no", gb: "no", kr: "no", jp: "no" },
     { name: "Hạt giống, cây, đất", en: "Seeds, plants, soil", keys: "hat giong cay dat seeds plants soil", us: "no", ca: "no", au: "no", gb: "no", kr: "no", jp: "no" },
     { name: "Đồ gỗ", en: "Wood", keys: "go do go wood", us: "call", ca: "call", au: "call", gb: "call", kr: "call", jp: "call" },
@@ -42,7 +42,7 @@
     });
     var empty = en
       ? "Not in this list. Call 0941 192 193 before you ship it."
-      : "Không thấy mặt hàng này. Gọi 0941 192 193 trước khi gửi.";
+      : "Không thấy mặt hàng này. Liên hệ 0941 192 193 hoặc 0768 9797 66 trước khi gửi.";
     body.innerHTML = hits.map(function (row) {
       return "<tr><th scope=\"row\">" + (en ? row.en : row.name) + "</th>" + cols.map(function (col) {
         return "<td>" + badge(row[col]) + "</td>";
