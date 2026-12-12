@@ -44,11 +44,11 @@
   <url><loc>https://chuyenphatquoctebb.vercel.app/bai-viet/khai-gia-tri-hang.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/bai-viet/sau-tuyen-pho-bien.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/bai-viet/tra-cuu-van-don.html</loc><priority>0.6</priority></url>
-  <url><loc>https://chuyenphatquoctebb.vercel.app/bao-gia.html</loc><priority>0.6</priority></url>
+  <url><loc>https://chuyenphatquoctebb.vercel.app/bao-gia.html</loc><priority>0.8</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/bao-mat.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/boi-thuong.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/cong-cu.html</loc><priority>0.6</priority></url>
-  <url><loc>https://chuyenphatquoctebb.vercel.app/dich-vu.html</loc><priority>0.6</priority></url>
+  <url><loc>https://chuyenphatquoctebb.vercel.app/dich-vu.html</loc><priority>0.8</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/dieu-khoan.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/en/about.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/en/article-batteries.html</loc><priority>0.6</priority></url>
@@ -83,7 +83,7 @@
   <url><loc>https://chuyenphatquoctebb.vercel.app/en/tools.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/en/tracking.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/en/ups.html</loc><priority>0.6</priority></url>
-  <url><loc>https://chuyenphatquoctebb.vercel.app/gioi-thieu.html</loc><priority>0.6</priority></url>
+  <url><loc>https://chuyenphatquoctebb.vercel.app/gioi-thieu.html</loc><priority>0.8</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/gui-hang-di-anh.html</loc><priority>0.8</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/gui-hang-di-ba-lan.html</loc><priority>0.8</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/gui-hang-di-bi.html</loc><priority>0.8</priority></url>
@@ -114,7 +114,7 @@
   <url><loc>https://chuyenphatquoctebb.vercel.app/gui-hang-di-uae.html</loc><priority>0.8</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/gui-hang-di-uc.html</loc><priority>0.8</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/gui-hang-di-ukraine.html</loc><priority>0.8</priority></url>
-  <url><loc>https://chuyenphatquoctebb.vercel.app/hang-cam.html</loc><priority>0.6</priority></url>
+  <url><loc>https://chuyenphatquoctebb.vercel.app/hang-cam.html</loc><priority>0.8</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/hang-dhl.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/hang-fedex.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/hang-ups.html</loc><priority>0.6</priority></url>
@@ -122,10 +122,10 @@
   <url><loc>https://chuyenphatquoctebb.vercel.app/ja/index.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/khieu-nai.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/ko/index.html</loc><priority>0.6</priority></url>
-  <url><loc>https://chuyenphatquoctebb.vercel.app/lien-he.html</loc><priority>0.6</priority></url>
+  <url><loc>https://chuyenphatquoctebb.vercel.app/lien-he.html</loc><priority>0.8</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/ma-buu-chinh.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/phan-hoi.html</loc><priority>0.6</priority></url>
-  <url><loc>https://chuyenphatquoctebb.vercel.app/quoc-gia.html</loc><priority>0.6</priority></url>
+  <url><loc>https://chuyenphatquoctebb.vercel.app/quoc-gia.html</loc><priority>0.8</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/tra-cuu.html</loc><priority>0.6</priority></url>
   <url><loc>https://chuyenphatquoctebb.vercel.app/zh-tw/index.html</loc><priority>0.6</priority></url>
 </urlset>
