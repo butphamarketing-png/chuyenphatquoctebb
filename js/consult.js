@@ -1,10 +1,12 @@
 (function () {
   var form = document.getElementById("consult-form");
   if (!form) return;
-  var msg = form.querySelector(".consult-msg");
 
-  form.addEventListener("submit", function (event) {
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (!form || form.id !== "consult-form") return;
     event.preventDefault();
+    var msg = form.querySelector(".consult-msg");
     var data = new FormData(form);
     var name = String(data.get("name") || "").trim();
     var phone = String(data.get("phone") || "").replace(/[^\d+]/g, "");
@@ -53,6 +55,12 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(lead)
     }).catch(function () {});
+    var cfg = window.BB_SUPABASE || {};
+    if (cfg.url && cfg.key && window.supabase) {
+      window.supabase.createClient(cfg.url, cfg.key).from("leads").insert({
+        name: name, phone: phone, email: email, need: need, note: note
+      });
+    }
     form.reset();
     form.querySelectorAll(".bad").forEach(function (input) { input.classList.remove("bad"); });
     form.querySelectorAll(".field-err").forEach(function (note) { note.textContent = ""; });
@@ -60,7 +68,8 @@
     msg.className = "consult-msg ok";
   });
 
-  form.addEventListener("input", function (event) {
+  document.addEventListener("input", function (event) {
+    if (!event.target.closest || !event.target.closest("#consult-form")) return;
     var input = event.target;
     if (!input.classList || !input.classList.contains("bad")) return;
     input.classList.remove("bad");

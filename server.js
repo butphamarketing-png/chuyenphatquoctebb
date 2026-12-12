@@ -300,9 +300,16 @@ async function api(req, res, url) {
       send(res, 400, { error: "Không có mục này." });
       return;
     }
+    const previous = current[section];
     current[section] = body.data;
+    try {
+      applyCms(root, { [section]: current[section] });
+    } catch (error) {
+      current[section] = previous;
+      send(res, 400, { error: error.message || "Không ghi được mục này lên trang chủ." });
+      return;
+    }
     fs.writeFileSync(file, JSON.stringify(current, null, 2));
-    applyCms(root, { [section]: current[section] });
     send(res, 200, { ok: true, cms: current });
     return;
   }

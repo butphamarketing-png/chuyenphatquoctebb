@@ -1,7 +1,9 @@
 {
   "items": [
     { "id": "phone-text", "label": "Số điện thoại hiển thị", "value": "0941 192 193" },
-    { "id": "phone-link", "label": "Số trong đường dẫn gọi và Zalo", "value": "0941192193" },
+    { "id": "phone-link", "label": "Số trong đường dẫn gọi, số thứ nhất", "value": "0941192193" },
+    { "id": "phone2-text", "label": "Số điện thoại thứ hai", "value": "0768 9797 66" },
+    { "id": "phone2-link", "label": "Số trong đường dẫn gọi, số thứ hai", "value": "0768979766" },
     { "id": "office-short", "label": "Trụ sở, dòng ngắn trên thanh trên", "value": "38 Cộng Hòa, P. Tân Sơn Nhất, TP.HCM" },
     { "id": "office-full", "label": "Trụ sở, dòng đủ", "value": "38 Cộng Hòa, Phường Tân Sơn Nhất, Thành phố Hồ Chí Minh" },
     { "id": "warehouse-short", "label": "Kho, dòng ngắn", "value": "38/6 đường Thiên Quang, xã Bà Điểm, TP.HCM" },

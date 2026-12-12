@@ -1,7 +1,7 @@
 (function () {
   var root = document.querySelector(".reviews");
   if (!root) return;
-  var slides = [
+  var builtin = [
     {
       text: "Very good nha. Nhân viên vui vẻ, nhiệt tình, tư vấn rõ ràng minh bạch. Vote 5 sao.",
       time: "08:56"
@@ -15,6 +15,7 @@
       time: "13:47"
     }
   ];
+  var slides = Array.isArray(window.BB_REVIEWS) && window.BB_REVIEWS.length ? window.BB_REVIEWS.map(copySlide) : builtin;
   var text = root.querySelector(".quote-text");
   var time = root.querySelector(".quote-time");
   var mini = root.querySelector(".quote-mini");
@@ -22,13 +23,30 @@
   var dots = root.querySelector(".rev-dots");
   var index = 0;
 
-  slides.forEach(function (_, i) {
-    var button = document.createElement("button");
-    button.type = "button";
-    button.setAttribute("aria-label", "Phản hồi " + (i + 1));
-    button.addEventListener("click", function () { show(i); });
-    dots.appendChild(button);
-  });
+  function copySlide(item) {
+    return { text: String(item.text || ""), time: String(item.time || "") };
+  }
+
+  function fillDots() {
+    dots.replaceChildren();
+    slides.forEach(function (_, i) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-label", "Phản hồi " + (i + 1));
+      button.addEventListener("click", function () { show(i); });
+      dots.appendChild(button);
+    });
+  }
+
+  window.BB_SET_REVIEWS = function (next) {
+    if (!Array.isArray(next) || !next.length) return;
+    slides = next.map(copySlide);
+    index = 0;
+    fillDots();
+    show(0);
+  };
+
+  fillDots();
 
   function paint(slide) {
     text.textContent = slide.text;

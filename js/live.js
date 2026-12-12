@@ -1,0 +1,166 @@
+(function () {
+  var cfg = window.BB_SUPABASE || {};
+  if (!cfg.url || !cfg.key || !window.supabase) return;
+  var client = window.supabase.createClient(cfg.url, cfg.key);
+  var builtin = {
+    "phone-text": "0941 192 193",
+    "phone-link": "0941192193",
+    "phone2-text": "0768 9797 66",
+    "phone2-link": "0768979766",
+    "office-short": "38 Cộng Hòa, P. Tân Sơn Nhất, TP.HCM",
+    "office-full": "38 Cộng Hòa, Phường Tân Sơn Nhất, Thành phố Hồ Chí Minh",
+    "warehouse-short": "38/6 đường Thiên Quang, xã Bà Điểm, TP.HCM",
+    "warehouse-full": "38/6 đường Thiên Quang, xã Bà Điểm, Thành phố Hồ Chí Minh",
+    "hanoi-short": "23 Kho Lăng, Sóc Sơn",
+    "hanoi-full": "Số 23 đường Kho Lăng, Sóc Sơn, Hà Nội"
+  };
+
+  function pagePath() {
+    var path = location.pathname.replace(/^\/+/, "");
+    if (!path || path.endsWith("/")) return (path + "index.html").replace(/^\/+/, "");
+    if (!/\.html$/i.test(path)) return path + ".html";
+    return path;
+  }
+
+  function replaceAll(from, to) {
+    if (!from || from === to) return;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      if (!node.parentElement || node.parentElement.closest("script,style")) return;
+      if (node.nodeValue.indexOf(from) >= 0) node.nodeValue = node.nodeValue.split(from).join(to);
+    });
+    document.body.querySelectorAll("[href],[title]").forEach(function (el) {
+      ["href", "title"].forEach(function (attr) {
+        var value = el.getAttribute(attr);
+        if (value && value.indexOf(from) >= 0) el.setAttribute(attr, value.split(from).join(to));
+      });
+    });
+  }
+
+  function text(selector, value) {
+    var node = document.querySelector(selector);
+    if (node && value != null) node.textContent = value;
+  }
+
+  function applyHome(rows) {
+    if (pagePath() !== "index.html") return;
+    var cms = {};
+    rows.forEach(function (row) {
+      if (row.id.indexOf("cms:") !== 0) return;
+      try { cms[row.id.slice(4)] = JSON.parse(row.value); } catch (error) { /* bỏ mục hỏng */ }
+    });
+    if (cms.hero && cms.hero.slides) {
+      var images = document.querySelectorAll(".banner img");
+      cms.hero.slides.forEach(function (slide, index) {
+        if (!images[index]) return;
+        images[index].src = slide.src;
+        images[index].alt = slide.alt;
+      });
+    }
+    if (cms.perks) {
+      document.querySelectorAll(".perk").forEach(function (perk, index) {
+        var item = cms.perks[index];
+        if (!item) return;
+        var strong = perk.querySelector("strong");
+        var span = perk.querySelector("span");
+        if (strong) strong.textContent = item.title;
+        if (span) span.textContent = item.text;
+      });
+    }
+    if (cms.carriers) {
+      text(".kicker", cms.carriers.kicker);
+      text("h2.center", cms.carriers.title);
+      text("p.sub.center", cms.carriers.note);
+      document.querySelectorAll(".carriers .carrier").forEach(function (article, index) {
+        var item = cms.carriers.items[index];
+        if (!item) return;
+        textNode(article, ".carrier-name", item.name);
+        var cells = article.querySelectorAll(".times td");
+        if (cells[0]) cells[0].textContent = item.line1;
+        if (cells[1]) cells[1].textContent = item.time1;
+        if (cells[2]) cells[2].textContent = item.line2;
+        if (cells[3]) cells[3].textContent = item.time2;
+        var fit = article.querySelector(".body > p");
+        if (fit) fit.textContent = item.fit;
+        var link = article.querySelector("a.btn-line");
+        if (link) link.textContent = item.btn;
+      });
+    }
+    if (cms.lanes) {
+      text(".routes-sec .routes-title", cms.lanes.title);
+      text(".routes-sec .sub", cms.lanes.lead);
+      text(".routes-all", cms.lanes.cta);
+    }
+    if (cms.about) {
+      text(".about-sec .routes-title", cms.about.title);
+      var aboutCopy = document.querySelector(".about-sec p");
+      if (aboutCopy) aboutCopy.textContent = cms.about.body;
+      var aboutImg = document.querySelector(".about-sec img");
+      if (aboutImg) aboutImg.src = cms.about.image;
+    }
+    if (cms.flow) {
+      text("#flow-title", cms.flow.title);
+      text(".flow-lead", cms.flow.lead);
+      document.querySelectorAll(".flow-steps li").forEach(function (step, index) {
+        var item = cms.flow.steps[index];
+        if (!item) return;
+        var strong = step.querySelector("strong");
+        var copy = step.querySelector("p");
+        if (strong) strong.textContent = item.title;
+        if (copy) copy.textContent = item.text;
+      });
+    }
+    if (cms.why) {
+      text("#why-title", cms.why.title);
+      text(".why-lead", cms.why.lead);
+      document.querySelectorAll(".why-grid article").forEach(function (article, index) {
+        var item = cms.why.items[index];
+        if (!item) return;
+        var strong = article.querySelector("strong");
+        var copy = article.querySelector("p");
+        if (strong) strong.textContent = item.title;
+        if (copy) copy.textContent = item.text;
+      });
+    }
+    if (cms.reviews) {
+      text("#reviews-title", cms.reviews.title);
+      text(".reviews-lead", cms.reviews.lead);
+      window.BB_REVIEWS = cms.reviews.items;
+      if (window.BB_SET_REVIEWS) window.BB_SET_REVIEWS(cms.reviews.items);
+    }
+    if (cms.consult) {
+      text("#consult-title", cms.consult.title);
+      var consultCopy = document.querySelector(".consult-grid p");
+      if (consultCopy) consultCopy.textContent = cms.consult.lead;
+      var formTitle = document.querySelector("#consult-form h3");
+      if (formTitle) formTitle.textContent = cms.consult.formTitle;
+    }
+    if (cms.footer) text(".foot-brand p", cms.footer.brand);
+  }
+
+  function textNode(root, selector, value) {
+    var node = root.querySelector(selector);
+    if (node && value != null) node.textContent = value;
+  }
+
+  var path = pagePath();
+  client.from("pages").select("title,main_html").eq("path", path).maybeSingle().then(function (result) {
+    var row = result.data;
+    var main = document.querySelector("main");
+    if (row && main && row.main_html) {
+      main.innerHTML = row.main_html;
+      if (row.title) document.title = row.title.replace(/<[^>]+>/g, "");
+    }
+    return client.from("site_settings").select("id,value");
+  }).then(function (result) {
+    var rows = (result && result.data) || [];
+    rows.slice().sort(function (a, b) {
+      return (builtin[b.id] || "").length - (builtin[a.id] || "").length;
+    }).forEach(function (row) {
+      replaceAll(builtin[row.id], row.value);
+    });
+    applyHome(rows);
+  });
+})();

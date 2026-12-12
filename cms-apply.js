@@ -20,7 +20,7 @@ function applyCms(root, cms) {
 
   if (cms.hero && cms.hero.slides) {
     const slides = cms.hero.slides;
-    const block = `    <section class="banner" aria-label="Ảnh">
+    const block = `<section class="banner" aria-label="Ảnh">
       <img class="on" src="${esc(slides[0].src)}" alt="${esc(slides[0].alt)}">
       <img src="${esc(slides[1].src)}" alt="${esc(slides[1].alt)}">
       <img src="${esc(slides[2].src)}" alt="${esc(slides[2].alt)}">`;
@@ -45,16 +45,19 @@ function applyCms(root, cms) {
         <h2 class="center" data-reveal="up">${esc(cms.carriers.title)}</h2>
         <p class="sub center" data-reveal="up">${esc(cms.carriers.note)}</p>`
     );
-    cms.carriers.items.forEach((item) => {
-      const re = new RegExp(`<article class="carrier">\\s*<p class="carrier-name">[\\s\\S]*?<a class="btn-line ${item.kind}" href="[^"]*">[^<]*</a>`);
-      html = html.replace(re, `<article class="carrier">
+    html = html.replace(/<article class="carrier">[\s\S]*?<\/article>/g, (block) => {
+      const item = cms.carriers.items.find((row) => block.includes("btn-line " + row.kind));
+      if (!item) return block;
+      return `<article class="carrier">
             <p class="carrier-name">${esc(item.name)}</p>
             <div class="body">
               <h3>Thời gian giao</h3>
               <table class="times"><tr><td>${esc(item.line1)}</td><td>${esc(item.time1)}</td></tr><tr><td>${esc(item.line2)}</td><td>${esc(item.time2)}</td></tr></table>
               <h3>Phù hợp với</h3>
               <p>${esc(item.fit)}</p>
-              <a class="btn-line ${item.kind}" href="${esc(item.href)}">${esc(item.btn)}</a>`);
+              <a class="btn-line ${item.kind}" href="${esc(item.href)}">${esc(item.btn)}</a>
+            </div>
+          </article>`;
     });
   }
 
@@ -72,13 +75,12 @@ function applyCms(root, cms) {
 
   if (cms.about) {
     html = html.replace(
-      /<h2 class="routes-title">Về chúng tôi<\/h2>\s*<p>[\s\S]*?<\/p>/,
-      `<h2 class="routes-title">${esc(cms.about.title)}</h2>
-          <p>${esc(cms.about.body)}</p>`
+      /(<section class="section about-sec">[\s\S]*?<h2 class="routes-title">)[\s\S]*?(<\/h2>\s*<p>)[\s\S]*?(<\/p>)/,
+      `$1${esc(cms.about.title)}$2${esc(cms.about.body)}$3`
     );
     html = html.replace(
-      /<img src="assets\/slides\/2\.jpg" alt="Kho hàng B&amp;B" data-reveal="left">/,
-      `<img src="${esc(cms.about.image)}" alt="Kho hàng B&amp;B" data-reveal="left">`
+      /(<section class="section about-sec">[\s\S]*?<img src=")[^"]+(" alt="Kho hàng B&amp;B")/,
+      `$1${esc(cms.about.image)}$2`
     );
   }
 
@@ -141,8 +143,8 @@ function applyCms(root, cms) {
 
   if (cms.footer) {
     html = html.replace(
-      /<p>B&amp;B Express nhận gửi hàng quốc tế[\s\S]*?<\/p>/,
-      `<p>${esc(cms.footer.brand)}</p>`
+      /(<div class="foot-brand">[\s\S]*?<p>)[\s\S]*?(<\/p>)/,
+      `$1${esc(cms.footer.brand)}$2`
     );
   }
 
