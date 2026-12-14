@@ -40,7 +40,7 @@
   }
 
   function pagePathFromLoc(loc) {
-    var path = String(loc || "").replace("https://chuyenphatquoctebb.vercel.app/", "");
+    var path = String(loc || "").replace("https://chuyenphatbbexpress.com/", "");
     if (!path) return "index.html";
     return path;
   }
