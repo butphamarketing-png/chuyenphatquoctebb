@@ -50,6 +50,25 @@ create policy "read leads" on leads for select to authenticated using (true);
 drop policy if exists "delete leads" on leads;
 create policy "delete leads" on leads for delete to authenticated using (true);
 
+grant select on public.pages to anon, authenticated;
+grant insert, update, delete on public.pages to authenticated;
+grant select on public.site_settings to anon, authenticated;
+grant insert, update, delete on public.site_settings to authenticated;
+grant insert on public.leads to anon, authenticated;
+grant select, delete on public.leads to authenticated;
+
+alter table public.leads add column if not exists need text;
+
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'leads' and column_name = 'track'
+  ) then
+    execute 'alter table public.leads alter column track drop not null';
+  end if;
+end $$;
+
 insert into site_settings (id, label, value) values
   ('phone-text', 'Số điện thoại hiển thị', '0941 192 193'),
   ('phone-link', 'Số trong đường dẫn gọi, số thứ nhất', '0941192193'),

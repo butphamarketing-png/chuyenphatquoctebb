@@ -170,6 +170,7 @@
       document.body.classList.add("in");
       await boot();
     } catch (error) {
+      document.body.classList.remove("in");
       say(msg, error.message, false);
     }
   });
