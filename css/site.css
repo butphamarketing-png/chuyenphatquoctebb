@@ -563,8 +563,20 @@ footer.site h3::after {
   grid-template-columns: 1fr 1fr auto; gap: 8px;
 }
 .callbar a { text-align: center; font-size: 14px; padding: 10px 8px; }
+.callbar.dock { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+.callbar.dock a {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+  min-width: 0; padding: 2px; border: 0; background: transparent; color: var(--navy);
+  font-size: 10px; font-weight: 800; line-height: 1.15; white-space: normal;
+}
+.callbar.dock .mark { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
+.callbar.dock .mark.phone { background: var(--orange); }
+.callbar.dock .mark.zalo { background: transparent; }
+.callbar.dock .mark.map { background: var(--navy); }
+.callbar.dock a span:last-child { max-width: 100%; }
 
 @media (max-width: 1040px) {
+  html, body { overflow-x: clip; }
   .menu-btn { display: grid; place-items: center; }
   .header-inner { flex-wrap: nowrap; min-height: 74px; padding: 8px 0; }
   .logo img { height: 68px; }
@@ -658,8 +670,26 @@ footer.site h3::after {
   h1 { font-size: 30px; }
   .country-grid { grid-template-columns: 1fr 1fr; }
   .callbar { display: grid; }
-  body { padding-bottom: 64px; }
-  .to-top { bottom: 78px; }
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .to-top { bottom: calc(92px + env(safe-area-inset-bottom)); right: 12px; }
+  main, .panel, .lead-scroll { max-width: 100%; }
+  .lead-table { overflow-x: auto; }
+  iframe { max-width: 100%; }
+}
+@media (max-width: 720px) {
+  .logo img { height: 52px; }
+  .header-inner { min-height: 64px; gap: 8px; }
+  .phone { display: none; }
+  .header-actions { gap: 6px; }
+  .header-actions .btn { font-size: 0; gap: 0; padding: 9px; }
+  .header-actions .btn svg { width: 18px; height: 18px; }
+  .header-actions .lang-select { max-width: 52px; }
+  h1, .page-head h1 { font-size: 26px; }
+  .home-intro h1, .flow-title, .why-title, .reviews-title { font-size: 24px; }
+  .consult-title { font-size: 24px; }
+  .price { font-size: 26px; }
+  .perks { gap: 8px; }
+  .why-grid { grid-template-columns: 1fr; }
 }
 
 html.motion [data-reveal]:not(.in) { opacity: 0; }

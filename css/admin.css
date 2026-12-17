@@ -34,7 +34,18 @@ button { cursor: pointer; }
 .agency { font-size: 12px; letter-spacing: .22em; font-weight: 800; color: #c4b5fd; }
 .login-right h2 { margin: 8px 0; font-size: 34px; line-height: 1.15; letter-spacing: -.03em; }
 .login-right .sub { margin: 0 0 22px; color: #ddd6fe; }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0 18px; }
+.contact-icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 4px; }
+.contact-icons a {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08);
+  border-radius: 14px; padding: 12px 8px; color: #fff; text-decoration: none; font-size: 12px; font-weight: 800;
+}
+.contact-icons a:hover { background: rgba(255,255,255,.16); }
+.contact-icons .mark { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.contact-icons .mark.zalo { background: #0068ff; }
+.contact-icons .mark.phone { background: #fe7c1a; }
+.contact-icons .mark.map { background: #003174; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 18px; }
 .fact { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); border-radius: 14px; padding: 12px 14px; }
 a.fact, a.service { color: inherit; text-decoration: none; display: block; }
 a.fact:hover, a.service:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); }
@@ -96,8 +107,14 @@ th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px; v
 .stat b { display: block; font-size: 28px; color: #5b21b6; }
 @media (max-width: 980px) {
   .login-screen { flex-direction: column; }
-  .login-left, .login-right { width: 100%; }
-  .app { flex-direction: column; height: auto; }
-  .side { width: 100%; }
+  .login-left, .login-right { width: 100%; padding: 24px 16px 32px; }
+  .login-left h1, .login-right h2 { font-size: 26px; }
+  .app { flex-direction: column; height: 100vh; overflow: hidden; }
+  .side { width: 100%; max-height: 42vh; }
+  .main { min-width: 0; min-height: 0; }
+  .view, .topbar { padding-left: 14px; padding-right: 14px; }
+  .field textarea { min-height: 220px; }
+  table { display: block; overflow-x: auto; }
   .map, .stats, .facts, .services { grid-template-columns: 1fr; }
+  .contact-icons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

@@ -148,3 +148,45 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
     });
   });
 })();
+
+(function () {
+  var bar = document.querySelector(".callbar");
+  if (!bar || bar.dataset.dock) return;
+  var phones = Array.from(bar.querySelectorAll('a[href^="tel:"]'));
+  var zalo = bar.querySelector('a[href*="zalo.me"]');
+  if (!phones.length || !zalo) return;
+  var path = location.pathname.replace(/\\/g, "/");
+  var mapLabel = "Bản đồ";
+  if (/\/en\//.test(path)) mapLabel = "Map";
+  else if (/\/ko\//.test(path)) mapLabel = "지도";
+  else if (/\/ja\//.test(path)) mapLabel = "地図";
+  else if (/\/zh-tw\//.test(path)) mapLabel = "地圖";
+  var phoneSvg = '<span class="mark phone"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg></span>';
+  var zaloSvg = '<span class="mark zalo"><svg width="22" height="22" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#0068FF"/><text x="18" y="22" text-anchor="middle" fill="#fff" font-size="9" font-family="Arial,sans-serif" font-weight="700">Zalo</text></svg></span>';
+  var mapSvg = '<span class="mark map"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg></span>';
+  function link(href, label, icon, external) {
+    var node = document.createElement("a");
+    node.href = href;
+    node.innerHTML = icon + "<span></span>";
+    node.lastElementChild.textContent = label;
+    if (external) {
+      node.target = "_blank";
+      node.rel = "noopener";
+    }
+    return node;
+  }
+  bar.dataset.dock = "1";
+  bar.classList.add("dock");
+  var nodes = [
+    link(zalo.href, "Zalo", zaloSvg, true),
+    link(phones[0].getAttribute("href"), phones[0].textContent.trim(), phoneSvg, false)
+  ];
+  if (phones[1]) nodes.push(link(phones[1].getAttribute("href"), phones[1].textContent.trim(), phoneSvg, false));
+  nodes.push(link(
+    "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("38 Cộng Hòa, Phường Tân Sơn Nhất, Thành phố Hồ Chí Minh"),
+    mapLabel,
+    mapSvg,
+    true
+  ));
+  bar.replaceChildren.apply(bar, nodes);
+})();
