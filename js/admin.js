@@ -74,7 +74,7 @@
       var pages = [];
       xml.replace(/<loc>([^<]+)<\/loc>/g, function (_, loc) {
         var file = pagePathFromLoc(loc);
-        if (file === "quan-tri.html") return;
+        if (file === "adminbp.html" || file === "quan-tri.html") return;
         pages.push({ path: file, title: titles[file] || file });
       });
       return { pages: pages };

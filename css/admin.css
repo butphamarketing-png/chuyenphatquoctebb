@@ -34,8 +34,10 @@ button { cursor: pointer; }
 .agency { font-size: 12px; letter-spacing: .22em; font-weight: 800; color: #c4b5fd; }
 .login-right h2 { margin: 8px 0; font-size: 34px; line-height: 1.15; letter-spacing: -.03em; }
 .login-right .sub { margin: 0 0 22px; color: #ddd6fe; }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0 18px; }
 .fact { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); border-radius: 14px; padding: 12px 14px; }
+a.fact, a.service { color: inherit; text-decoration: none; display: block; }
+a.fact:hover, a.service:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); }
 .fact span { display: block; font-size: 11px; letter-spacing: .14em; color: #c4b5fd; }
 .fact b { font-size: 15px; }
 .services { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

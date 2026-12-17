@@ -5,6 +5,11 @@
       "has": [{ "type": "host", "value": "chuyenphatquoctebb.vercel.app" }],
       "destination": "https://chuyenphatbbexpress.com/:path*",
       "permanent": true
-    }
+    },
+    { "source": "/quan-tri", "destination": "/adminbp", "permanent": true },
+    { "source": "/quan-tri.html", "destination": "/adminbp", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/adminbp", "destination": "/adminbp.html" }
   ]
 }

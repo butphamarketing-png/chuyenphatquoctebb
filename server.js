@@ -28,7 +28,7 @@ function ensureAdmin() {
   fs.mkdirSync(dataDir, { recursive: true });
   if (fs.existsSync(adminFile())) return;
   const password = crypto.randomBytes(4).toString("hex");
-  fs.writeFileSync(adminFile(), JSON.stringify({ email: "butphamarketing@gmail.com", password }, null, 2));
+  fs.writeFileSync(adminFile(), JSON.stringify({ email: "admin@chuyenphatbbexpress.com", password }, null, 2));
   console.log("admin password " + password);
 }
 
@@ -141,8 +141,13 @@ const server = http.createServer(async (req, res) => {
     }
     return;
   }
-  if (url.pathname === "/admin" || url.pathname === "/admin/") {
-    fs.readFile(path.join(root, "quan-tri.html"), (err, data) => {
+  if (url.pathname === "/quan-tri" || url.pathname === "/quan-tri.html" || url.pathname === "/admin" || url.pathname === "/admin/") {
+    res.writeHead(302, { Location: "/adminbp" });
+    res.end();
+    return;
+  }
+  if (url.pathname === "/adminbp" || url.pathname === "/adminbp/") {
+    fs.readFile(path.join(root, "adminbp.html"), (err, data) => {
       if (err) {
         send(res, 404, "Not found", "text/plain; charset=utf-8");
         return;
@@ -172,7 +177,7 @@ async function api(req, res, url) {
     const body = await readBody(req);
     const saved = readJson(adminFile(), {});
     const email = String(body.email || "").trim().toLowerCase();
-    const expectedEmail = String(saved.email || "butphamarketing@gmail.com").trim().toLowerCase();
+    const expectedEmail = String(saved.email || "admin@chuyenphatbbexpress.com").trim().toLowerCase();
     const given = String(body.password || "");
     const expected = String(saved.password || "");
     const emailOk = email === expectedEmail;
@@ -215,14 +220,14 @@ async function api(req, res, url) {
     return;
   }
   if (url.pathname === "/api/pages" && req.method === "GET") {
-    const pages = listHtml(root, root).filter((page) => page.path !== "quan-tri.html");
+    const pages = listHtml(root, root).filter((page) => page.path !== "adminbp.html" && page.path !== "quan-tri.html");
     pages.sort((a, b) => a.path.localeCompare(b.path, "vi"));
     send(res, 200, { pages });
     return;
   }
   if (url.pathname === "/api/page" && req.method === "GET") {
     const file = safeFile(url.searchParams.get("path"), ".html");
-    if (!file || !fs.existsSync(file) || path.basename(file) === "quan-tri.html") {
+    if (!file || !fs.existsSync(file) || path.basename(file) === "adminbp.html" || path.basename(file) === "quan-tri.html") {
       send(res, 404, { error: "Không thấy trang." });
       return;
     }
@@ -235,7 +240,7 @@ async function api(req, res, url) {
   if (url.pathname === "/api/page" && req.method === "POST") {
     const body = await readBody(req);
     const file = safeFile(body.path, ".html");
-    if (!file || path.basename(file) === "quan-tri.html" || !fs.existsSync(file)) {
+    if (!file || path.basename(file) === "adminbp.html" || path.basename(file) === "quan-tri.html" || !fs.existsSync(file)) {
       send(res, 404, { error: "Không lưu trang này." });
       return;
     }
