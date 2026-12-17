@@ -156,7 +156,9 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
 (function () {
   var bar = document.querySelector(".callbar");
   if (!bar || bar.dataset.dock) return;
-  var phones = Array.from(bar.querySelectorAll('a[href^="tel:"]'));
+  var phones = Array.from(bar.querySelectorAll('a[href^="tel:"]')).filter(function (node) {
+    return node.getAttribute("href").indexOf("0941192193") >= 0;
+  });
   var zalo = bar.querySelector('a[href*="zalo.me"]');
   if (!phones.length || !zalo) return;
   var path = location.pathname.replace(/\\/g, "/");
@@ -183,14 +185,12 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
   bar.classList.add("dock");
   var nodes = [
     link(zalo.href, "Zalo", zaloSvg, true),
-    link(phones[0].getAttribute("href"), phones[0].textContent.trim(), phoneSvg, false)
-  ];
-  if (phones[1]) nodes.push(link(phones[1].getAttribute("href"), phones[1].textContent.trim(), phoneSvg, false));
-  nodes.push(link(
+    link("tel:0941192193", "0941 192 193", phoneSvg, false),
+    link(
     "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("38 Cộng Hòa, Phường Tân Sơn Nhất, Thành phố Hồ Chí Minh"),
     mapLabel,
     mapSvg,
     true
-  ));
+  )];
   bar.replaceChildren.apply(bar, nodes);
 })();

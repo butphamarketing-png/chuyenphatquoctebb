@@ -575,6 +575,20 @@ footer.site h3::after {
   width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%;
   background: transparent; color: #fff;
   box-shadow: 0 8px 18px rgba(0, 49, 116, .22);
+  animation: dock-wiggle 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+.callbar.dock a:nth-child(2) { animation-delay: .15s; }
+.callbar.dock a:nth-child(3) { animation-delay: .3s; }
+@keyframes dock-wiggle {
+  0%, 62%, 100% { transform: rotate(0); }
+  68% { transform: rotate(-7deg); }
+  74% { transform: rotate(6deg); }
+  80% { transform: rotate(-4deg); }
+  86% { transform: rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .callbar.dock a { animation: none; }
 }
 .callbar.dock .mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; }
 .callbar.dock .mark.phone { background: var(--orange); }
@@ -584,13 +598,6 @@ footer.site h3::after {
 .callbar.dock a span:last-child {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
-}
-.callbar.dock a[href^="tel:"] span:last-child {
-  width: auto; height: auto; margin: 0; clip: auto; overflow: visible;
-  right: 62px; top: 50%; transform: translateY(-50%);
-  background: #fff; color: var(--navy); border-radius: 999px;
-  padding: 5px 10px; font-size: 13px; font-weight: 800;
-  box-shadow: 0 6px 16px rgba(0, 49, 116, .16);
 }
 
 @media (max-width: 1040px) {
