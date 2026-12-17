@@ -1,4 +1,4 @@
-(function () {
+(async function () {
   var chapters = [
     ["01", "Động vật sống"], ["02", "Thịt và phụ phẩm"], ["03", "Cá và thủy sản"], ["04", "Sữa, trứng, mật ong"], ["05", "Sản phẩm động vật khác"],
     ["06", "Cây sống và hoa"], ["07", "Rau và củ"], ["08", "Quả và hạt"], ["09", "Cà phê, trà, gia vị"], ["10", "Ngũ cốc"],
@@ -54,6 +54,10 @@
     { keys: "phu tung o to", code: "8708.99", name: "Phụ tùng ô tô, loại khác", chap: "87" },
     { keys: "do nhua", code: "3926.90", name: "Đồ bằng nhựa, loại khác", chap: "39" }
   ];
+  window.BB_HS_DEFAULT = { chapters: chapters, goods: goods };
+  var remoteHs = window.BB_loadJson ? await window.BB_loadJson("json:hs") : null;
+  if (remoteHs && Array.isArray(remoteHs.chapters) && remoteHs.chapters.length) chapters = remoteHs.chapters;
+  if (remoteHs && Array.isArray(remoteHs.goods) && remoteHs.goods.length) goods = remoteHs.goods;
 
   function fold(value) {
     return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase();

@@ -1,8 +1,11 @@
-const data = window.BB_TARIFF;
+(async function () {
+const data = (window.BB_loadJson && await window.BB_loadJson("json:tariff")) || window.BB_TARIFF;
+if (!data) return;
 const en = document.documentElement.lang === "en";
 const money = new Intl.NumberFormat("vi-VN");
 const form = document.querySelector("#quote-form");
 const result = document.querySelector("#quote-result");
+if (!form || !result) return;
 
 const countries = data.countries.slice().sort((a, b) => (en ? a.en : a.vi).localeCompare(en ? b.en : b.vi, en ? "en" : "vi"));
 countries.forEach((item) => {
@@ -63,3 +66,4 @@ form.addEventListener("submit", (event) => {
     <p><a class="btn" href="tel:0941192193">${en ? "Call 0941 192 193" : "Gọi 0941 192 193"}</a></p>
   `;
 });
+})();

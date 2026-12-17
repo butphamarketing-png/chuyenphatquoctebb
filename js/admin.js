@@ -25,13 +25,24 @@
       { view: "info", label: "Điểm nhận hàng", desc: "Điện thoại, trụ sở, kho, Hà Nội" }
     ]},
     { key: "settings", label: "CẤU HÌNH", items: [
-      { view: "all", label: "Tất cả trang", desc: "Mở bất kỳ trang HTML nào" }
+      { view: "all", label: "Tất cả trang", desc: "Mở bất kỳ trang HTML nào" },
+      { view: "menu", label: "Menu", desc: "Tên mục đầu trang và chân trang" }
     ]},
     { key: "tools", label: "CÔNG CỤ", items: [
-      { view: "quote", label: "Bảng cước", desc: "Trang báo giá theo kg" },
+      { view: "rates", label: "Số cước", desc: "Vùng và giá theo kg" },
+      { view: "banned", label: "Hàng cấm", desc: "Nhận, liên hệ hoặc không nhận" },
+      { view: "hs", label: "Mã HS", desc: "Chương và mã hàng mẫu" },
+      { view: "postal", label: "Mã bưu chính", desc: "Sửa phường, tỉnh và mã" },
+      { view: "quote", label: "Bảng cước", desc: "Chữ trên trang báo giá" },
       { view: "track", label: "Tra cứu vận đơn", desc: "Trang khách dán mã vận đơn" }
     ]}
   ];
+
+  function decodeHtml(value) {
+    var node = document.createElement("textarea");
+    node.innerHTML = value;
+    return node.value;
+  }
 
   function say(el, text, ok) {
     if (!el) return;
@@ -104,10 +115,24 @@
       var file = decodeURIComponent((path.split("path=")[1] || ""));
       var stored = await cloud.from("pages").select("title,main_html").eq("path", file).maybeSingle();
       if (stored.error) throw new Error(stored.error.message);
-      if (stored.data && stored.data.main_html) return { title: stored.data.title, main: stored.data.main_html };
+      var seoRow = await cloud.from("site_settings").select("value").eq("id", "seo:" + file).maybeSingle();
+      if (seoRow.error) throw new Error(seoRow.error.message);
+      var seo = {};
+      if (seoRow.data && seoRow.data.value) seo = JSON.parse(seoRow.data.value);
+      if (stored.data && stored.data.main_html) {
+        var saved = { title: stored.data.title, main: stored.data.main_html, description: seo.description || "", canonical: seo.canonical || "" };
+        if (!saved.description || !saved.canonical) {
+          var current = await fetch("/" + file).then(function (response) { return response.text(); });
+          if (!saved.description) saved.description = decodeHtml((current.match(/<meta name="description" content="([^"]*)"/i) || [])[1] || "");
+          if (!saved.canonical) saved.canonical = decodeHtml((current.match(/<link rel="canonical" href="([^"]*)"/i) || [])[1] || "");
+        }
+        return saved;
+      }
       var html = await fetch("/" + file).then(function (response) { return response.text(); });
       var bits = readHtmlBits(html);
       if (!bits.main) throw new Error("Trang này không có khối nội dung để sửa.");
+      bits.description = decodeHtml((html.match(/<meta name="description" content="([^"]*)"/i) || [])[1] || "");
+      bits.canonical = decodeHtml((html.match(/<link rel="canonical" href="([^"]*)"/i) || [])[1] || "");
       return bits;
     }
     if (path === "/api/page") {
@@ -118,6 +143,12 @@
         updated_at: new Date().toISOString()
       });
       if (savedPage.error) throw new Error(savedPage.error.message);
+      var savedSeo = await cloud.from("site_settings").upsert({
+        id: "seo:" + body.path,
+        label: "SEO " + body.path,
+        value: JSON.stringify({ description: body.description || "", canonical: body.canonical || "" })
+      });
+      if (savedSeo.error) throw new Error(savedSeo.error.message);
       return { ok: true };
     }
     if (path === "/api/cms" && (!options || options.method !== "POST")) {
@@ -250,6 +281,11 @@
     else if (name === "routes") paintEditor(root, pages.filter(function (page) { return page.path.indexOf("gui-hang-di-") === 0; }));
     else if (name === "services") paintEditor(root, pages.filter(function (page) { return /^(dich-vu|hang-dhl|hang-fedex|hang-ups|en\/services|en\/dhl|en\/fedex|en\/ups)\.html$/.test(page.path); }));
     else if (name === "policies") paintEditor(root, pages.filter(function (page) { return /dieu-khoan|bao-mat|boi-thuong|khieu-nai|en\/(terms|privacy|claims|complaints)/.test(page.path); }));
+    else if (name === "rates") window.BBAdmin.paintRates(root, cloud);
+    else if (name === "banned") window.BBAdmin.paintBanned(root, cloud);
+    else if (name === "hs") window.BBAdmin.paintHs(root, cloud);
+    else if (name === "postal") window.BBAdmin.paintPostal(root, cloud);
+    else if (name === "menu") window.BBAdmin.paintMenu(root, cloud);
     else if (name === "quote") paintEditor(root, pages.filter(function (page) { return page.path === "bao-gia.html" || page.path === "en/quote.html"; }));
     else if (name === "track") paintEditor(root, pages.filter(function (page) { return page.path === "tra-cuu.html" || page.path === "en/tracking.html"; }));
     else paintEditor(root, pages);
@@ -383,7 +419,7 @@
     ["hero", "Ảnh đầu trang", "Ba ảnh. Điền đường dẫn file có sẵn, ví dụ assets/slides/1.jpg."],
     ["perks", "Bốn ô dưới ảnh", ""],
     ["carriers", "Ba hãng trên trang chủ", "Giữ hai mốc 1–3 và 3–5 ngày làm việc."],
-    ["lanes", "Tuyến phổ biến", "Tiêu đề và nút. Ảnh từng nước nằm trong mã trang."],
+    ["lanes", "Tuyến phổ biến", "Tiêu đề, nút và ảnh từng nước. Có thể dán đường dẫn hoặc tải ảnh lên."],
     ["about", "Khối về chúng tôi", ""],
     ["flow", "Quy trình 6 bước", ""],
     ["why", "Vì sao chọn", ""],
@@ -417,6 +453,14 @@
     items: "Mục",
     steps: "Bước"
   };
+
+  async function uploadSiteImage(file) {
+    var ext = String(file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    var path = "uploads/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    var sent = await cloud.storage.from("site").upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
+    if (sent.error) throw new Error(sent.error.message);
+    return cloud.storage.from("site").getPublicUrl(path).data.publicUrl;
+  }
 
   function bindFields(container, value) {
     if (Array.isArray(value)) {
@@ -459,6 +503,25 @@
       label.appendChild(input);
       container.appendChild(label);
       readers[key] = function () { return input.value.trim(); };
+      if ((key === "src" || key === "image") && remote) {
+        var file = document.createElement("input");
+        file.type = "file";
+        file.accept = "image/*";
+        var note = document.createElement("span");
+        note.className = "msg";
+        file.addEventListener("change", async function () {
+          if (!file.files || !file.files[0]) return;
+          try {
+            say(note, "Đang tải ảnh...", true);
+            input.value = await uploadSiteImage(file.files[0]);
+            say(note, "Đã tải. Bấm Lưu để khách thấy ảnh.", true);
+          } catch (error) {
+            say(note, error.message, false);
+          }
+        });
+        label.appendChild(file);
+        label.appendChild(note);
+      }
     });
     return function () {
       var out = {};
@@ -478,6 +541,13 @@
     var cms;
     try {
       cms = await api("/api/cms");
+      if (cms.lanes && !cms.lanes.photos) {
+        var home = await fetch("/index.html").then(function (response) { return response.text(); });
+        var doc = new DOMParser().parseFromString(home, "text/html");
+        cms.lanes.photos = Array.prototype.map.call(doc.querySelectorAll(".lane img"), function (img) {
+          return { src: img.getAttribute("src") || "", alt: img.getAttribute("alt") || "" };
+        });
+      }
     } catch (error) {
       var fail = document.createElement("article");
       fail.className = "card";
@@ -545,7 +615,7 @@
     box.className = "list";
     var form = document.createElement("form");
     form.hidden = true;
-    form.innerHTML = '<p class="desc" id="edit-path"></p><label class="field">Tiêu đề trình duyệt<input name="title" required></label><label class="field">Nội dung trang<textarea name="main" required></textarea></label><p class="row"><button class="btn" type="submit">Lưu trang</button><a class="btn light" id="edit-open" target="_blank" rel="noopener">Xem trang</a><span class="msg"></span></p>';
+    form.innerHTML = '<p class="desc" id="edit-path"></p><label class="field">Tiêu đề trình duyệt<input name="title" required></label><label class="field">Mô tả Google<textarea name="description" class="short"></textarea></label><label class="field">Canonical<input name="canonical" placeholder="Để trống nếu giữ nguyên"></label><label class="field">Nội dung trang<textarea name="main" required></textarea></label><p class="row"><button class="btn" type="submit">Lưu trang</button><a class="btn light" id="edit-open" target="_blank" rel="noopener">Xem trang</a><span class="msg"></span></p>';
     function paintList() {
       var query = search.value.trim().toLowerCase();
       box.replaceChildren();
@@ -566,7 +636,7 @@
       event.preventDefault();
       var msg = form.querySelector(".msg");
       try {
-        await api("/api/page", { method: "POST", body: JSON.stringify({ path: currentPath, title: form.title.value.trim(), main: form.main.value }) });
+        await api("/api/page", { method: "POST", body: JSON.stringify({ path: currentPath, title: form.title.value.trim(), description: form.description.value.trim(), canonical: form.canonical.value.trim(), main: form.main.value }) });
         var found = pages.find(function (page) { return page.path === currentPath; });
         if (found) found.title = form.title.value.trim();
         paintList();
@@ -588,6 +658,8 @@
     currentPath = file;
     form.hidden = false;
     form.title.value = data.title;
+    form.description.value = data.description || "";
+    form.canonical.value = data.canonical || "";
     form.main.value = data.main.trim();
     form.querySelector("#edit-path").textContent = file;
     form.querySelector("#edit-open").href = file;

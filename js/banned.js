@@ -1,4 +1,4 @@
-(function () {
+(async function () {
   var cols = ["us", "ca", "au", "gb", "kr", "jp"];
   var en = document.documentElement.lang === "en";
   var labels = en
@@ -21,6 +21,9 @@
     { name: "Vũ khí, đạn, dao", en: "Weapons, ammunition, knives", keys: "vu khi dan dao weapon knife", us: "no", ca: "no", au: "no", gb: "no", kr: "no", jp: "no" },
     { name: "Hàng giả, hàng nhái", en: "Counterfeit goods", keys: "hang gia nhai fake counterfeit", us: "no", ca: "no", au: "no", gb: "no", kr: "no", jp: "no" }
   ];
+  window.BB_BANNED_DEFAULT = rows;
+  var remoteRows = window.BB_loadJson ? await window.BB_loadJson("json:banned") : null;
+  if (Array.isArray(remoteRows) && remoteRows.length) rows = remoteRows;
 
   function fold(value) {
     return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase();

@@ -1,5 +1,7 @@
-(function () {
+(async function () {
   var rows = window.BB_POSTAL || [];
+  var remoteRows = window.BB_loadJson ? await window.BB_loadJson("json:postal") : null;
+  if (Array.isArray(remoteRows) && remoteRows.length) rows = remoteRows;
   function fold(value) {
     return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase();
   }
