@@ -563,17 +563,35 @@ footer.site h3::after {
   grid-template-columns: 1fr 1fr auto; gap: 8px;
 }
 .callbar a { text-align: center; font-size: 14px; padding: 10px 8px; }
-.callbar.dock { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
-.callbar.dock a {
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
-  min-width: 0; padding: 2px; border: 0; background: transparent; color: var(--navy);
-  font-size: 10px; font-weight: 800; line-height: 1.15; white-space: normal;
+.callbar.dock {
+  display: flex; flex-direction: column; align-items: flex-end;
+  left: auto; right: 14px; bottom: 76px; width: auto;
+  background: transparent; border: 0; padding: 0; gap: 10px;
+  grid-template-columns: none;
 }
-.callbar.dock .mark { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
+.callbar.dock a {
+  position: relative;
+  display: grid; place-items: center;
+  width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #fff;
+  box-shadow: 0 8px 18px rgba(0, 49, 116, .22);
+}
+.callbar.dock .mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; }
 .callbar.dock .mark.phone { background: var(--orange); }
 .callbar.dock .mark.zalo { background: transparent; }
+.callbar.dock .mark.zalo svg { width: 52px; height: 52px; }
 .callbar.dock .mark.map { background: var(--navy); }
-.callbar.dock a span:last-child { max-width: 100%; }
+.callbar.dock a span:last-child {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.callbar.dock a[href^="tel:"] span:last-child {
+  width: auto; height: auto; margin: 0; clip: auto; overflow: visible;
+  right: 62px; top: 50%; transform: translateY(-50%);
+  background: #fff; color: var(--navy); border-radius: 999px;
+  padding: 5px 10px; font-size: 13px; font-weight: 800;
+  box-shadow: 0 6px 16px rgba(0, 49, 116, .16);
+}
 
 @media (max-width: 1040px) {
   html, body { overflow-x: clip; }
@@ -669,9 +687,9 @@ footer.site h3::after {
   .top-right { display: none; }
   h1 { font-size: 30px; }
   .country-grid { grid-template-columns: 1fr 1fr; }
-  .callbar { display: grid; }
-  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
-  .to-top { bottom: calc(92px + env(safe-area-inset-bottom)); right: 12px; }
+  .callbar:not(.dock) { display: grid; }
+  body { padding-bottom: 0; }
+  .to-top { bottom: 18px; right: 16px; }
   main, .panel, .lead-scroll { max-width: 100%; }
   .lead-table { overflow-x: auto; }
   iframe { max-width: 100%; }
