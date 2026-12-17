@@ -243,7 +243,7 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
     link(zalo.href, "Zalo", zaloSvg, true),
     link("tel:0941192193", "0941 192 193", phoneSvg, false),
     link(
-    "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("38 Cộng Hòa, Phường Tân Sơn Nhất, Thành phố Hồ Chí Minh"),
+    "https://www.google.com/maps/search/?api=1&query=10.869261741638184,106.61080932617188",
     mapLabel,
     mapSvg,
     true
