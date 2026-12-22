@@ -1,7 +1,13 @@
 (function () {
   var cfg = window.BB_SUPABASE || {};
   var remote = Boolean(cfg.url && cfg.key && window.supabase);
-  var cloud = remote ? window.supabase.createClient(cfg.url, cfg.key) : null;
+  var cloud = remote ? window.supabase.createClient(cfg.url, cfg.key, {
+    global: {
+      fetch: function (input, init) {
+        return fetch(input, Object.assign({}, init || {}, { cache: "no-store" }));
+      }
+    }
+  }) : null;
   var token = sessionStorage.getItem("bb-admin") || "";
   var pages = [];
   var leads = [];

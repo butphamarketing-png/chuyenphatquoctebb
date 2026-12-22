@@ -23,7 +23,9 @@
   function saveDirect() {
     var cfg = window.BB_SUPABASE || {};
     if (!cfg.url || !cfg.key || !window.supabase) return;
-    window.supabase.createClient(cfg.url, cfg.key).from("page_views").insert({
+    window.supabase.createClient(cfg.url, cfg.key, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    }).from("page_views").insert({
       path: payload.path,
       referrer: payload.referrer,
       visitor_id: payload.visitor_id,
@@ -42,11 +44,22 @@
 })();
 
 (function () {
+  function freshFetch(input, init) {
+    var next = Object.assign({}, init || {}, { cache: "no-store" });
+    return fetch(input, next);
+  }
+  function freshClient() {
+    var cfg = window.BB_SUPABASE || {};
+    if (!cfg.url || !cfg.key || !window.supabase) return null;
+    return window.supabase.createClient(cfg.url, cfg.key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: freshFetch }
+    });
+  }
   window.BB_loadJson = async function (id) {
     try {
-      var cfg = window.BB_SUPABASE || {};
-      if (!cfg.url || !cfg.key || !window.supabase) return null;
-      var client = window.supabase.createClient(cfg.url, cfg.key);
+      var client = freshClient();
+      if (!client) return null;
       var stored = await client.from("site_settings").select("value").eq("id", id).maybeSingle();
       if (!stored.data || !stored.data.value) return null;
       return JSON.parse(stored.data.value);
@@ -54,9 +67,8 @@
       return null;
     }
   };
-  var cfg = window.BB_SUPABASE || {};
-  if (!cfg.url || !cfg.key || !window.supabase) return;
-  var client = window.supabase.createClient(cfg.url, cfg.key);
+  var client = freshClient();
+  if (!client) return;
   var builtin = {
     "phone-text": "0941 192 193",
     "phone-link": "0941192193",
@@ -128,7 +140,7 @@
       text(".kicker", cms.carriers.kicker);
       text("h2.center", cms.carriers.title);
       text("p.sub.center", cms.carriers.note);
-      document.querySelectorAll(".carriers .carrier").forEach(function (article, index) {
+      document.querySelectorAll(".carriers .carrier:not([data-clone])").forEach(function (article, index) {
         var item = cms.carriers.items[index];
         if (!item) return;
         textNode(article, ".carrier-name", item.name);
@@ -200,7 +212,28 @@
       var formTitle = document.querySelector("#consult-form h3");
       if (formTitle) formTitle.textContent = cms.consult.formTitle;
     }
-    if (cms.footer) text(".foot-brand p", cms.footer.brand);
+  }
+
+  function applyFooter(rows) {
+    if ((document.documentElement.lang || "vi") !== "vi") return;
+    var row = rows.find(function (item) { return item.id === "cms:footer"; });
+    if (!row) return;
+    try {
+      var footer = JSON.parse(row.value);
+      if (footer && footer.brand) text(".foot-brand p", footer.brand);
+    } catch (error) { /* giữ chân trang trong file */ }
+  }
+
+  function refreshCarrierClones() {
+    var track = document.querySelector(".carriers");
+    if (!track || !track.dataset.loop) return;
+    var cards = Array.prototype.slice.call(track.children);
+    var originals = cards.filter(function (card) { return !card.getAttribute("data-clone"); });
+    if (originals.length < 2) return;
+    var firstClone = cards[0];
+    var lastClone = cards[cards.length - 1];
+    if (firstClone && firstClone.getAttribute("data-clone")) firstClone.innerHTML = originals[originals.length - 1].innerHTML;
+    if (lastClone && lastClone.getAttribute("data-clone")) lastClone.innerHTML = originals[0].innerHTML;
   }
 
   function textNode(root, selector, value) {
@@ -267,66 +300,84 @@
     });
   }
 
-  client.from("pages").select("title,main_html").eq("path", path).maybeSingle().then(function (result) {
-    var row = result.data;
-    var main = document.querySelector("main");
-    if (row && main && row.main_html) {
-      main.innerHTML = row.main_html;
-      if (row.title) document.title = row.title.replace(/<[^>]+>/g, "");
-      var robots = document.querySelector('meta[name="robots"]');
-      if (robots && /noindex/i.test(robots.getAttribute("content") || "")) robots.remove();
-      var canon = document.querySelector('link[rel="canonical"]');
-      if (canon) canon.setAttribute("href", "https://chuyenphatbbexpress.com/" + path);
-      var ogUrl = document.querySelector('meta[property="og:url"]');
-      if (ogUrl) ogUrl.setAttribute("content", "https://chuyenphatbbexpress.com/" + path);
-      var ogTitle = document.querySelector('meta[property="og:title"]');
-      if (ogTitle && row.title) ogTitle.setAttribute("content", row.title.replace(/<[^>]+>/g, ""));
-    } else if (main && (/^bai-viet\/.+/.test(path) || /^en\/article-/.test(path)) && document.querySelector('meta[name="robots"][content="noindex,nofollow"]')) {
-      var viMissing = path.indexOf("en/") !== 0;
-      main.innerHTML = viMissing
-        ? '<section class="page-head"><div class="wrap"><h1>Không thấy bài viết</h1><p class="lead">Đường dẫn này chưa có bài.</p></div></section><section class="section"><div class="wrap prose"><p><a href="../bai-viet.html">Về danh sách bài viết</a></p></div></section>'
-        : '<section class="page-head"><div class="wrap"><h1>Article not found</h1><p class="lead">This address has no article.</p></div></section><section class="section"><div class="wrap prose"><p><a href="articles.html">All articles</a></p></div></section>';
-    }
-    return client.from("site_settings").select("id,value");
-  }).then(function (result) {
-    var rows = (result && result.data) || [];
-    rows.slice().sort(function (a, b) {
-      return (builtin[b.id] || "").length - (builtin[a.id] || "").length;
-    }).forEach(function (row) {
-      replaceAll(builtin[row.id], row.value);
+  function applyLive() {
+    return client.from("pages").select("title,main_html").eq("path", path).maybeSingle().then(function (result) {
+      if (result.error) throw result.error;
+      var row = result.data;
+      var main = document.querySelector("main");
+      if (row && main && row.main_html) {
+        main.innerHTML = row.main_html;
+        if (row.title) document.title = row.title.replace(/<[^>]+>/g, "");
+        var robots = document.querySelector('meta[name="robots"]');
+        if (robots && /noindex/i.test(robots.getAttribute("content") || "")) robots.remove();
+        var canon = document.querySelector('link[rel="canonical"]');
+        if (canon) canon.setAttribute("href", "https://chuyenphatbbexpress.com/" + path);
+        var ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl) ogUrl.setAttribute("content", "https://chuyenphatbbexpress.com/" + path);
+        var ogTitle = document.querySelector('meta[property="og:title"]');
+        if (ogTitle && row.title) ogTitle.setAttribute("content", row.title.replace(/<[^>]+>/g, ""));
+      } else if (main && (/^bai-viet\/.+/.test(path) || /^en\/article-/.test(path)) && document.querySelector('meta[name="robots"][content="noindex,nofollow"]')) {
+        var viMissing = path.indexOf("en/") !== 0;
+        main.innerHTML = viMissing
+          ? '<section class="page-head"><div class="wrap"><h1>Không thấy bài viết</h1><p class="lead">Đường dẫn này chưa có bài.</p></div></section><section class="section"><div class="wrap prose"><p><a href="../bai-viet.html">Về danh sách bài viết</a></p></div></section>'
+          : '<section class="page-head"><div class="wrap"><h1>Article not found</h1><p class="lead">This address has no article.</p></div></section><section class="section"><div class="wrap prose"><p><a href="articles.html">All articles</a></p></div></section>';
+      }
+      return client.from("site_settings").select("id,value");
+    }).then(function (result) {
+      if (result.error) throw result.error;
+      var rows = (result && result.data) || [];
+      rows.slice().sort(function (a, b) {
+        return (builtin[b.id] || "").length - (builtin[a.id] || "").length;
+      }).forEach(function (row) {
+        replaceAll(builtin[row.id], row.value);
+      });
+      var seoRow = rows.find(function (row) { return row.id === "seo:" + path; });
+      if (seoRow) {
+        try {
+          var seo = JSON.parse(seoRow.value);
+          if (seo.description) {
+            var meta = document.querySelector('meta[name="description"]');
+            if (meta) meta.setAttribute("content", seo.description);
+            var og = document.querySelector('meta[property="og:description"]');
+            if (og) og.setAttribute("content", seo.description);
+          }
+          if (seo.canonical) {
+            var canon = document.querySelector('link[rel="canonical"]');
+            if (canon) canon.setAttribute("href", seo.canonical);
+          }
+        } catch (error) { /* giữ mô tả trong file */ }
+      }
+      var menuRow = rows.find(function (row) { return row.id === "json:menu"; });
+      if (menuRow) {
+        try {
+          var menu = JSON.parse(menuRow.value);
+          relabel(document.querySelector(".nav"), menu.nav, ":scope > a, .nav-item > a");
+          relabel(document.querySelector("footer.site"), menu.footer);
+        } catch (error) { /* giữ menu trong file */ }
+      }
+      applyHome(rows);
+      applyFooter(rows);
+      refreshCarrierClones();
+      var articleRow = rows.find(function (row) { return row.id === "articles:index"; });
+      if (articleRow) {
+        try { applyArticles(JSON.parse(articleRow.value)); } catch (error) { /* giữ danh sách trong file */ }
+      }
+      if (location.hash) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) target.scrollIntoView();
+      }
     });
-    var seoRow = rows.find(function (row) { return row.id === "seo:" + path; });
-    if (seoRow) {
-      try {
-        var seo = JSON.parse(seoRow.value);
-        if (seo.description) {
-          var meta = document.querySelector('meta[name="description"]');
-          if (meta) meta.setAttribute("content", seo.description);
-          var og = document.querySelector('meta[property="og:description"]');
-          if (og) og.setAttribute("content", seo.description);
-        }
-        if (seo.canonical) {
-          var canon = document.querySelector('link[rel="canonical"]');
-          if (canon) canon.setAttribute("href", seo.canonical);
-        }
-      } catch (error) { /* giữ mô tả trong file */ }
-    }
-    var menuRow = rows.find(function (row) { return row.id === "json:menu"; });
-    if (menuRow) {
-      try {
-        var menu = JSON.parse(menuRow.value);
-        relabel(document.querySelector(".nav"), menu.nav, ":scope > a, .nav-item > a");
-        relabel(document.querySelector("footer.site"), menu.footer);
-      } catch (error) { /* giữ menu trong file */ }
-    }
-    applyHome(rows);
-    var articleRow = rows.find(function (row) { return row.id === "articles:index"; });
-    if (articleRow) {
-      try { applyArticles(JSON.parse(articleRow.value)); } catch (error) { /* giữ danh sách trong file */ }
-    }
-    if (location.hash) {
-      var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target) target.scrollIntoView();
-    }
+  }
+
+  function pull(attempt) {
+    applyLive().catch(function () {
+      if (attempt >= 3) return;
+      window.setTimeout(function () { pull(attempt + 1); }, 700 * attempt);
+    });
+  }
+
+  pull(1);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") pull(1);
   });
 })();
