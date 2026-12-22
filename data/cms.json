@@ -15,7 +15,7 @@
   "carriers": {
     "kicker": "DỊCH VỤ",
     "title": "Chuyển phát quốc tế qua các hãng uy tín",
-    "note": "B&B không phải DHL, FedEx hay UPS. Tên các hãng thuộc chủ sở hữu của họ. B&B nhận hàng rồi gửi qua mạng lưới các hãng này.",
+    "note": "B&B sử dụng dịch vụ vận chuyển của DHL, FedEx, UPS và một số dịch vụ Chuyên tuyến bao thuế dành riêng cho mỗi quốc gia.",
     "items": [
       {
         "name": "Gửi qua FedEx",
