@@ -14,6 +14,9 @@
   var view = "dashboard";
   var openGroups = { dashboard: true, content: true };
   var currentPath = "";
+  var editorAct = "";
+  var editorPath = "";
+  var ignoreHash = false;
 
   var groups = [
     { key: "dashboard", label: "TỔNG QUAN", items: [
@@ -360,7 +363,7 @@
           badge.textContent = String(leads.length);
           button.appendChild(badge);
         }
-        button.addEventListener("click", function () { go(item.view); });
+        button.addEventListener("click", function () { go(item.view, "", ""); });
         items.appendChild(button);
       });
       box.appendChild(head);
@@ -374,15 +377,39 @@
     var leadData = await api("/api/leads");
     pages = pageData.pages;
     leads = leadData.leads;
-    go(view);
+    var route = readAdminHash();
+    go(route.view || view, route.act, route.path);
   }
 
-  function go(name) {
+  function readAdminHash() {
+    var raw = String(location.hash || "").replace(/^#/, "");
+    if (!raw) return { view: "", act: "", path: "" };
+    var parts = raw.split("/");
+    return { view: parts[0] || "", act: parts[1] || "", path: parts.slice(2).join("/") };
+  }
+
+  function writeAdminHash(name, act, path) {
+    var next = "#" + (name || "dashboard");
+    if (act) next += "/" + act;
+    if (path) next += "/" + path;
+    if (location.hash === next) return;
+    ignoreHash = true;
+    location.hash = next;
+    window.setTimeout(function () { ignoreHash = false; }, 0);
+  }
+
+  function setViewHeading(title, desc) {
+    document.querySelector("#view-title").textContent = title;
+    document.querySelector("#view-desc").textContent = desc || "";
+  }
+
+  function go(name, act, path) {
     view = name;
     currentPath = "";
+    editorAct = act || "";
+    editorPath = path || "";
     var item = itemByView(name);
-    document.querySelector("#view-title").textContent = item ? item.label : "Quản trị";
-    document.querySelector("#view-desc").textContent = item ? item.desc : "";
+    setViewHeading(item ? item.label : "Quản trị", item ? item.desc : "");
     paintNav();
     var root = document.querySelector("#view");
     root.replaceChildren();
@@ -403,6 +430,9 @@
     else if (name === "quote") paintEditor(root, pages.filter(function (page) { return page.path === "bao-gia.html" || page.path === "en/quote.html"; }));
     else if (name === "track") paintEditor(root, pages.filter(function (page) { return page.path === "tra-cuu.html" || page.path === "en/tracking.html"; }));
     else paintEditor(root, pages);
+    if (name === "dashboard" || name === "visits" || name === "inbox" || name === "info" || name === "home" || name === "rates" || name === "banned" || name === "hs" || name === "postal" || name === "menu") {
+      writeAdminHash(name, "", "");
+    }
   }
 
   function vnDay(value) {
@@ -845,19 +875,41 @@
   }
 
   function canVisualEdit(main) {
-    if (!/class="[^"]*\bprose\b/.test(main)) return false;
-    if (/<(form|table|iframe|select|textarea)\b/i.test(main)) return false;
-    return true;
+    if (/<(form|table|iframe|select|textarea|input)\b/i.test(main)) return false;
+    if (/class="[^"]*\bprose\b/.test(main)) return true;
+    if (/class="[^"]*\bpage-head\b/.test(main)) return true;
+    if (/class="[^"]*\bcard\b/.test(main)) return true;
+    return false;
+  }
+
+  function contentHost(main) {
+    if (!main) return null;
+    var prose = main.querySelector(".prose");
+    if (prose) return prose;
+    var section = null;
+    Array.prototype.some.call(main.children, function (node) {
+      if (node.classList && node.classList.contains("page-head")) return false;
+      section = node;
+      return true;
+    });
+    if (!section) return null;
+    if (section.matches && section.matches("section.section")) return section.querySelector(":scope > .wrap") || section;
+    return (section.querySelector && section.querySelector(":scope > .wrap")) || section;
   }
 
   function parseArticle(main) {
     var doc = new DOMParser().parseFromString("<main>" + main + "</main>", "text/html");
-    var prose = doc.querySelector(".prose");
-    if (!prose) prose = doc.querySelector("main");
+    var host = contentHost(doc.querySelector("main"));
     var blocks = [];
-    Array.prototype.forEach.call(prose.children, function (node) {
+    if (host) Array.prototype.forEach.call(host.children, function (node) {
       var tag = node.tagName.toLowerCase();
-      if (tag === "h2" || tag === "h3") blocks.push({ type: "heading", level: tag, text: node.textContent.trim() });
+      if (tag === "article" && node.classList.contains("card")) {
+        var titleNode = node.querySelector(":scope > h2, :scope > h3");
+        var clone = node.cloneNode(true);
+        var cloneTitle = clone.querySelector(":scope > h2, :scope > h3");
+        if (cloneTitle) cloneTitle.remove();
+        blocks.push({ type: "card", id: node.id || "", title: titleNode ? titleNode.textContent.trim() : "", html: clone.innerHTML.trim() });
+      } else if (tag === "h2" || tag === "h3") blocks.push({ type: "heading", level: tag, text: node.textContent.trim() });
       else if (tag === "ul" || tag === "ol") {
         blocks.push({ type: "list", ordered: tag === "ol", items: Array.prototype.map.call(node.querySelectorAll("li"), function (item) { return item.innerHTML.trim(); }) });
       } else if (tag === "img") blocks.push({ type: "image", src: node.getAttribute("src") || "", alt: node.getAttribute("alt") || "" });
@@ -886,6 +938,9 @@
     if (block.type === "image") {
       if (!block.src) return "";
       return '<p><img src="' + escapeHtml(block.src) + '" alt="' + escapeHtml(block.alt || "") + '"></p>';
+    }
+    if (block.type === "card") {
+      return '<article class="card"' + (block.id ? ' id="' + escapeHtml(block.id) + '"' : "") + ">" + (block.title ? "<h3>" + escapeHtml(block.title) + "</h3>" : "") + cleanHtml(block.html || "") + "</article>";
     }
     return cleanHtml(block.html || "");
   }
@@ -920,8 +975,8 @@
       img.alt = parsed.cover.alt || parsed.heading || "";
       head.appendChild(img);
     }
-    var prose = main.querySelector(".prose");
-    if (prose) prose.innerHTML = parsed.blocks.map(blockHtml).join("\n");
+    var host = contentHost(main);
+    if (host) host.innerHTML = parsed.blocks.map(blockHtml).join("\n");
     return main.innerHTML;
   }
 
@@ -1085,15 +1140,7 @@
       addBtn.className = "btn";
       addBtn.textContent = "+ Thêm bài";
       addBtn.addEventListener("click", function () {
-        currentPath = "";
-        form.hidden = true;
-        createForm.hidden = false;
-        createForm.title.value = "";
-        createForm.slug.value = "";
-        createForm.lead.value = "";
-        createForm.description.value = "";
-        say(createForm.querySelector(".msg"), "", true);
-        paintList();
+        showAddScreen();
       });
       toolbar.appendChild(addBtn);
     }
@@ -1109,7 +1156,7 @@
       if (!createForm.slug.dataset.locked) createForm.slug.value = slugify(createForm.title.value);
     });
     createForm.slug.addEventListener("input", function () { createForm.slug.dataset.locked = "1"; });
-    createForm.querySelector("#cancel-create").addEventListener("click", function () { createForm.hidden = true; });
+    createForm.querySelector("#cancel-create").addEventListener("click", function () { showListScreen(); });
     createForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       var msg = createForm.querySelector(".msg");
@@ -1118,9 +1165,7 @@
         var pageData = await api("/api/pages");
         pages = pageData.pages;
         list = pages.filter(function (page) { return isArticlePath(page.path); });
-        createForm.hidden = true;
-        paintList();
-        await openPage(created.path, form);
+        await showEditScreen(created.path);
         say(form.querySelector("#save-msg"), "Đã thêm bài. Sửa nội dung rồi bấm Lưu bài.", true);
       } catch (error) {
         say(msg, error.message, false);
@@ -1141,7 +1186,69 @@
       if (postsMode) list = pages.filter(function (page) { return isArticlePath(page.path); });
       currentPath = "";
       form.hidden = true;
+      showListScreen();
+    }
+    var crumb = document.createElement("p");
+    crumb.className = "crumb";
+    var listPane = document.createElement("div");
+    var editPane = document.createElement("div");
+    editPane.hidden = true;
+    var backRow = document.createElement("p");
+    backRow.className = "row editor-actions";
+    var exitBtn = document.createElement("button");
+    exitBtn.type = "button";
+    exitBtn.className = "btn light";
+    exitBtn.textContent = "Thoát";
+    exitBtn.addEventListener("click", function () { showListScreen(); });
+    backRow.appendChild(exitBtn);
+    function showListScreen() {
+      editorAct = "";
+      editorPath = "";
+      currentPath = "";
+      listPane.hidden = false;
+      editPane.hidden = true;
+      createForm.hidden = true;
+      form.hidden = true;
+      var item = itemByView(view);
+      setViewHeading(item ? item.label : "Quản trị", item ? item.desc : "");
+      crumb.textContent = "Bảng điều khiển / " + (item ? item.label : "Quản trị");
+      writeAdminHash(view, "", "");
       paintList();
+      var main = document.querySelector(".main");
+      if (main) main.scrollTop = 0;
+    }
+    function showAddScreen() {
+      editorAct = "add";
+      editorPath = "";
+      currentPath = "";
+      listPane.hidden = true;
+      editPane.hidden = false;
+      createForm.hidden = false;
+      form.hidden = true;
+      createForm.title.value = "";
+      createForm.slug.value = "";
+      createForm.lead.value = "";
+      createForm.description.value = "";
+      say(createForm.querySelector(".msg"), "", true);
+      setViewHeading("Thêm bài", "Điền tiêu đề rồi lưu để vào trang sửa nội dung.");
+      crumb.textContent = "Bảng điều khiển / Bài viết / Thêm mới";
+      writeAdminHash(view, "add", "");
+      var main = document.querySelector(".main");
+      if (main) main.scrollTop = 0;
+    }
+    async function showEditScreen(file) {
+      editorAct = "edit";
+      editorPath = file;
+      listPane.hidden = true;
+      editPane.hidden = false;
+      createForm.hidden = true;
+      await openPage(file, form);
+      var item = itemByView(view);
+      setViewHeading(postsMode ? "Sửa bài" : "Sửa trang", file);
+      crumb.textContent = "Bảng điều khiển / " + (item ? item.label : "Quản trị") + " / Sửa";
+      writeAdminHash(view, "edit", file);
+      var main = document.querySelector(".main");
+      if (main) main.scrollTop = 0;
     }
     function paintList() {
       var query = search.value.trim().toLowerCase();
@@ -1156,7 +1263,7 @@
           button.innerHTML = "<strong></strong><small></small>";
           button.querySelector("strong").textContent = page.title || page.path;
           button.querySelector("small").textContent = page.path;
-          button.addEventListener("click", function () { openPage(page.path, form); });
+          button.addEventListener("click", function () { showEditScreen(page.path); });
           box.appendChild(button);
           return;
         }
@@ -1177,8 +1284,7 @@
             action.type = "button";
             action.addEventListener("click", function () {
               if (pair[1] === "edit") {
-                createForm.hidden = true;
-                openPage(page.path, form);
+                showEditScreen(page.path);
               } else removeArticle(page.path).catch(function (error) { alert(error.message); });
             });
           }
@@ -1200,6 +1306,7 @@
           };
         }
         if (type === "image") return { type: "image", src: node.querySelector("[name=src]").value.trim(), alt: node.querySelector("[name=alt]").value.trim() };
+        if (type === "card") return { type: "card", id: node.getAttribute("data-id") || "", title: node.querySelector("[name=title]").value.trim(), html: node.querySelector("[name=html]").innerHTML };
         return { type: "html", html: node.querySelector("[name=html]").innerHTML };
       });
     }
@@ -1217,7 +1324,7 @@
       var host = form.querySelector("#visual-edit");
       host.replaceChildren();
       if (!parsed) return;
-      host.innerHTML = '<p class="desc">Sửa chữ trực tiếp. Liên kết trong đoạn văn được giữ. Bấm Thêm ảnh rồi chọn file từ máy.</p><label class="field">Dòng nhỏ phía trên<input name="kicker"></label><label class="field">Tiêu đề bài<input name="heading" required></label><label class="field">Đoạn dẫn<textarea name="lead" class="short"></textarea></label><div class="sub cover-box"><h3>Ảnh đại diện</h3><img class="edit-preview" alt=""><p class="desc" id="cover-empty">Chưa có ảnh đại diện.</p><label class="field">Chữ mô tả ảnh<input name="cover-alt"></label><label class="field">Đường dẫn ảnh<input name="cover-src" placeholder="Dán link ảnh nếu đã có"></label><label class="field">Tải ảnh lên<input name="cover-file" type="file" accept="image/*"></label><p class="row"><button class="btn light" type="button" id="cover-clear">Xóa ảnh đại diện</button></p><p class="msg" id="cover-msg"></p></div><div class="edit-blocks"></div><p class="row add-row"><button class="btn light" type="button" data-add="html">Thêm đoạn</button><button class="btn light" type="button" data-add="heading">Thêm tiêu đề</button><button class="btn light" type="button" data-add="list">Thêm danh sách</button><button class="btn light" type="button" data-add="image">Thêm ảnh</button></p>';
+      host.innerHTML = '<p class="desc">Sửa chữ trực tiếp. Liên kết trong đoạn văn được giữ. Bấm Thêm ảnh rồi chọn file từ máy.</p><label class="field">Dòng nhỏ phía trên<input name="kicker"></label><label class="field">Tiêu đề bài<input name="heading" required></label><label class="field">Đoạn dẫn<textarea name="lead" class="short"></textarea></label><div class="sub cover-box"><h3>Ảnh đại diện</h3><img class="edit-preview" alt=""><p class="desc" id="cover-empty">Chưa có ảnh đại diện.</p><label class="field">Chữ mô tả ảnh<input name="cover-alt"></label><label class="field">Đường dẫn ảnh<input name="cover-src" placeholder="Dán link ảnh nếu đã có"></label><label class="field">Tải ảnh lên<input name="cover-file" type="file" accept="image/*"></label><p class="row"><button class="btn light" type="button" id="cover-clear">Xóa ảnh đại diện</button></p><p class="msg" id="cover-msg"></p></div><div class="edit-blocks"></div><p class="row add-row"><button class="btn light" type="button" data-add="html">Thêm đoạn</button><button class="btn light" type="button" data-add="heading">Thêm tiêu đề</button><button class="btn light" type="button" data-add="list">Thêm danh sách</button><button class="btn light" type="button" data-add="image">Thêm ảnh</button><button class="btn light" type="button" data-add="card">Thêm thẻ</button></p>';
       form.kicker.value = parsed.kicker;
       form.heading.value = parsed.heading;
       form.lead.value = parsed.lead;
@@ -1270,7 +1377,8 @@
           var bar = document.createElement("div");
           bar.className = "row";
           var label = document.createElement("strong");
-          label.textContent = block.type === "heading" ? "Tiêu đề" : block.type === "list" ? "Danh sách" : block.type === "image" ? "Ảnh" : "Đoạn văn";
+          label.textContent = block.type === "heading" ? "Tiêu đề" : block.type === "list" ? "Danh sách" : block.type === "image" ? "Ảnh" : block.type === "card" ? "Thẻ" : "Đoạn văn";
+          if (block.type === "card") node.setAttribute("data-id", block.id || "");
           bar.appendChild(label);
           [["Lên", -1], ["Xuống", 1]].forEach(function (pair) {
             var move = document.createElement("button");
@@ -1339,6 +1447,32 @@
               listNode.appendChild(li);
             });
             node.appendChild(listNode);
+          } else if (block.type === "card") {
+            node.insertAdjacentHTML("beforeend", '<label class="field">Tiêu đề thẻ<input name="title"></label>');
+            node.querySelector("[name=title]").value = block.title || "";
+            var cardTools = document.createElement("div");
+            cardTools.className = "row";
+            [["Đậm", "bold"], ["Nghiêng", "italic"], ["Liên kết", "link"]].forEach(function (pair) {
+              var button = document.createElement("button");
+              button.type = "button";
+              button.className = "btn light";
+              button.textContent = pair[0];
+              button.addEventListener("click", function () {
+                node.querySelector("[name=html]").focus();
+                if (pair[1] === "link") {
+                  var href = prompt("Dán đường dẫn, ví dụ hang-dhl.html");
+                  if (href) document.execCommand("createLink", false, href);
+                } else document.execCommand(pair[1], false, null);
+              });
+              cardTools.appendChild(button);
+            });
+            node.appendChild(cardTools);
+            var cardEditor = document.createElement("div");
+            cardEditor.className = "rich";
+            cardEditor.setAttribute("name", "html");
+            cardEditor.setAttribute("contenteditable", "true");
+            cardEditor.innerHTML = block.html || "<p></p>";
+            node.appendChild(cardEditor);
           } else if (block.type === "image") {
             node.insertAdjacentHTML("beforeend", '<img class="edit-preview" alt=""><p class="desc img-empty">Chưa chọn ảnh.</p><label class="field">Chữ mô tả ảnh<input name="alt"></label><label class="field">Đường dẫn ảnh<input name="src" placeholder="Dán link ảnh nếu đã có"></label><label class="field">Đổi ảnh<input name="file" type="file" accept="image/*"></label><p class="msg"></p>');
             node.querySelector("[name=src]").value = block.src || "";
@@ -1410,6 +1544,7 @@
           if (kind === "heading") parsed.blocks.push({ type: "heading", level: "h2", text: "" });
           else if (kind === "list") parsed.blocks.push({ type: "list", ordered: false, items: [""] });
           else if (kind === "image") parsed.blocks.push({ type: "image", src: "", alt: "" });
+          else if (kind === "card") parsed.blocks.push({ type: "card", id: "", title: "", html: "<p></p>" });
           else parsed.blocks.push({ type: "html", html: "<p></p>" });
           paintBlocks();
           if (kind === "image") {
@@ -1451,17 +1586,22 @@
         say(msg, error.message, false);
       }
     });
-    if (postsMode) card.appendChild(toolbar);
-    card.appendChild(search);
-    card.appendChild(box);
-    card.appendChild(createForm);
-    card.appendChild(form);
+    if (postsMode) toolbar && listPane.appendChild(toolbar);
+    listPane.appendChild(search);
+    listPane.appendChild(box);
+    editPane.appendChild(backRow);
+    editPane.appendChild(createForm);
+    editPane.appendChild(form);
+    card.appendChild(crumb);
+    card.appendChild(listPane);
+    card.appendChild(editPane);
     root.appendChild(card);
     form._paintList = paintList;
     form._paintVisual = paintVisual;
     form._setParsed = function (next) { parsed = next; htmlMode = false; };
-    paintList();
-    if (list.length === 1) openPage(list[0].path, form);
+    if (postsMode && editorAct === "add") showAddScreen();
+    else if (editorAct === "edit" && editorPath) showEditScreen(editorPath).catch(function (error) { alert(error.message); showListScreen(); });
+    else showListScreen();
   }
 
   async function openPage(file, form) {
@@ -1499,6 +1639,14 @@
       say(document.querySelector("#login-msg"), error.message, false);
     });
   }
+
+  window.addEventListener("hashchange", function () {
+    if (ignoreHash || !document.body.classList.contains("in") || !pages.length) return;
+    var route = readAdminHash();
+    var nextView = route.view || "dashboard";
+    if (nextView === view && (route.act || "") === (editorAct || "") && (route.path || "") === (editorPath || "")) return;
+    go(nextView, route.act, route.path);
+  });
 
   if (remote) {
     cloud.auth.getSession().then(function (result) {
