@@ -739,12 +739,15 @@
   }
 
   function canVisualEdit(main) {
-    return /class="[^"]*prose/.test(main) || /class="[^"]*page-head/.test(main);
+    if (!/class="[^"]*\bprose\b/.test(main)) return false;
+    if (/<(form|table|iframe|select|textarea)\b/i.test(main)) return false;
+    return true;
   }
 
   function parseArticle(main) {
     var doc = new DOMParser().parseFromString("<main>" + main + "</main>", "text/html");
-    var prose = doc.querySelector(".prose") || doc.querySelector("main");
+    var prose = doc.querySelector(".prose");
+    if (!prose) prose = doc.querySelector("main");
     var blocks = [];
     Array.prototype.forEach.call(prose.children, function (node) {
       var tag = node.tagName.toLowerCase();
@@ -787,10 +790,21 @@
     var kicker = main.querySelector(".page-head .kicker");
     var heading = main.querySelector(".page-head h1, h1");
     var lead = main.querySelector(".page-head .lead, .lead");
+    var head = main.querySelector(".page-head .wrap") || main.querySelector(".page-head");
+    if (!kicker && parsed.kicker && head) {
+      kicker = doc.createElement("p");
+      kicker.className = "kicker";
+      if (heading) head.insertBefore(kicker, heading);
+      else head.appendChild(kicker);
+    }
+    if (!lead && parsed.lead && head) {
+      lead = doc.createElement("p");
+      lead.className = "lead";
+      head.appendChild(lead);
+    }
     if (kicker) kicker.textContent = parsed.kicker;
     if (heading) heading.textContent = parsed.heading;
     if (lead) lead.textContent = parsed.lead;
-    var head = main.querySelector(".page-head .wrap") || main.querySelector(".page-head");
     var oldCover = main.querySelector(".page-head img, .article-cover");
     if (oldCover) oldCover.remove();
     if (parsed.cover && parsed.cover.src && head) {
@@ -851,7 +865,7 @@
       label.appendChild(input);
       container.appendChild(label);
       readers[key] = function () { return input.value.trim(); };
-      if ((key === "src" || key === "image") && remote) {
+      if (key === "src" || key === "image") {
         var file = document.createElement("input");
         file.type = "file";
         file.accept = "image/*";
@@ -963,7 +977,7 @@
     box.className = "list";
     var form = document.createElement("form");
     form.hidden = true;
-    form.innerHTML = '<p class="desc" id="edit-path"></p><div id="visual-edit"></div><div id="html-edit" hidden><label class="field">Nội dung trang<textarea name="main"></textarea></label></div><p class="row"><button class="btn" type="submit">Lưu bài</button><button class="btn light" type="button" id="toggle-html">Sửa mã HTML</button><a class="btn light" id="edit-open" target="_blank" rel="noopener">Xem trang</a><span class="msg"></span></p>';
+    form.innerHTML = '<p class="desc" id="edit-path"></p><label class="field">Tiêu đề trình duyệt<input name="title" required></label><label class="field">Mô tả Google<textarea name="description" class="short"></textarea></label><label class="field">Canonical<input name="canonical" placeholder="Để trống nếu giữ nguyên"></label><div id="visual-edit"></div><div id="html-edit" hidden><label class="field">Nội dung trang<textarea name="main"></textarea></label></div><p class="row"><button class="btn" type="submit">Lưu bài</button><button class="btn light" type="button" id="toggle-html">Sửa mã HTML</button><a class="btn light" id="edit-open" target="_blank" rel="noopener">Xem trang</a><span class="msg" id="save-msg"></span></p>';
     var parsed = null;
     var htmlMode = false;
     function paintList() {
@@ -982,6 +996,22 @@
         box.appendChild(button);
       });
     }
+    function readBlocks() {
+      return Array.prototype.map.call(form.querySelectorAll(".edit-block"), function (node) {
+        var type = node.getAttribute("data-type");
+        if (type === "heading") return { type: "heading", level: node.querySelector("[name=level]").value, text: node.querySelector("[name=text]").value.trim() };
+        if (type === "list") {
+          var listNode = node.querySelector("[name=items]");
+          return {
+            type: "list",
+            ordered: listNode.tagName.toLowerCase() === "ol",
+            items: Array.prototype.map.call(listNode.querySelectorAll("li"), function (item) { return item.innerHTML.trim(); }).filter(Boolean)
+          };
+        }
+        if (type === "image") return { type: "image", src: node.querySelector("[name=src]").value.trim(), alt: node.querySelector("[name=alt]").value.trim() };
+        return { type: "html", html: node.querySelector("[name=html]").innerHTML };
+      });
+    }
     function readVisual() {
       if (!parsed) return form.main.value;
       parsed.heading = form.querySelector("[name=heading]").value.trim();
@@ -989,31 +1019,42 @@
       parsed.kicker = form.querySelector("[name=kicker]").value.trim();
       parsed.cover.src = form.querySelector("[name=cover-src]").value.trim();
       parsed.cover.alt = form.querySelector("[name=cover-alt]").value.trim();
-      parsed.blocks = Array.prototype.map.call(form.querySelectorAll(".edit-block"), function (node) {
-        var type = node.getAttribute("data-type");
-        if (type === "heading") return { type: "heading", level: node.querySelector("[name=level]").value, text: node.querySelector("[name=text]").value.trim() };
-        if (type === "list") return { type: "list", ordered: node.querySelector("[name=ordered]").checked, items: node.querySelector("[name=items]").value.split("\n").map(function (line) { return line.trim(); }).filter(Boolean) };
-        if (type === "image") return { type: "image", src: node.querySelector("[name=src]").value.trim(), alt: node.querySelector("[name=alt]").value.trim() };
-        return { type: "html", html: node.querySelector("[name=html]").innerHTML };
-      });
+      parsed.blocks = readBlocks();
       return buildArticle(parsed);
     }
     function paintVisual() {
       var host = form.querySelector("#visual-edit");
       host.replaceChildren();
       if (!parsed) return;
-      host.innerHTML = '<label class="field">Tiêu đề trình duyệt<input name="title" required></label><label class="field">Mô tả Google<textarea name="description" class="short"></textarea></label><label class="field">Canonical<input name="canonical" placeholder="Để trống nếu giữ nguyên"></label><label class="field">Dòng nhỏ phía trên<input name="kicker"></label><label class="field">Tiêu đề bài<input name="heading" required></label><label class="field">Đoạn dẫn<textarea name="lead" class="short"></textarea></label><div class="sub cover-box"><h3>Ảnh đại diện</h3><img class="edit-preview" alt=""><label class="field">Chữ mô tả ảnh<input name="cover-alt"></label><input type="hidden" name="cover-src"><label class="field">Tải ảnh lên<input name="cover-file" type="file" accept="image/*"></label><p class="msg" id="cover-msg"></p></div><div class="edit-blocks"></div><p class="row add-row"><button class="btn light" type="button" data-add="html">Thêm đoạn</button><button class="btn light" type="button" data-add="heading">Thêm tiêu đề</button><button class="btn light" type="button" data-add="list">Thêm danh sách</button><button class="btn light" type="button" data-add="image">Thêm ảnh</button></p>';
-      form.title.value = form.getAttribute("data-title") || "";
-      form.description.value = form.getAttribute("data-description") || "";
-      form.canonical.value = form.getAttribute("data-canonical") || "";
+      host.innerHTML = '<p class="desc">Sửa chữ trực tiếp. Liên kết trong đoạn văn được giữ. Bấm Thêm ảnh rồi chọn file từ máy.</p><label class="field">Dòng nhỏ phía trên<input name="kicker"></label><label class="field">Tiêu đề bài<input name="heading" required></label><label class="field">Đoạn dẫn<textarea name="lead" class="short"></textarea></label><div class="sub cover-box"><h3>Ảnh đại diện</h3><img class="edit-preview" alt=""><p class="desc" id="cover-empty">Chưa có ảnh đại diện.</p><label class="field">Chữ mô tả ảnh<input name="cover-alt"></label><label class="field">Đường dẫn ảnh<input name="cover-src" placeholder="Dán link ảnh nếu đã có"></label><label class="field">Tải ảnh lên<input name="cover-file" type="file" accept="image/*"></label><p class="row"><button class="btn light" type="button" id="cover-clear">Xóa ảnh đại diện</button></p><p class="msg" id="cover-msg"></p></div><div class="edit-blocks"></div><p class="row add-row"><button class="btn light" type="button" data-add="html">Thêm đoạn</button><button class="btn light" type="button" data-add="heading">Thêm tiêu đề</button><button class="btn light" type="button" data-add="list">Thêm danh sách</button><button class="btn light" type="button" data-add="image">Thêm ảnh</button></p>';
       form.kicker.value = parsed.kicker;
       form.heading.value = parsed.heading;
       form.lead.value = parsed.lead;
       form.querySelector("[name=cover-src]").value = parsed.cover.src || "";
       form.querySelector("[name=cover-alt]").value = parsed.cover.alt || "";
       var preview = form.querySelector(".cover-box .edit-preview");
-      if (parsed.cover.src) preview.src = previewSrc(parsed.cover.src);
-      else preview.hidden = true;
+      var empty = form.querySelector("#cover-empty");
+      function showCover(src) {
+        if (src) {
+          preview.hidden = false;
+          preview.src = previewSrc(src);
+          empty.hidden = true;
+        } else {
+          preview.hidden = true;
+          preview.removeAttribute("src");
+          empty.hidden = false;
+        }
+      }
+      showCover(parsed.cover.src);
+      form.querySelector("[name=cover-src]").addEventListener("input", function () {
+        parsed.cover.src = form.querySelector("[name=cover-src]").value.trim();
+        showCover(parsed.cover.src);
+      });
+      form.querySelector("#cover-clear").addEventListener("click", function () {
+        parsed.cover.src = "";
+        form.querySelector("[name=cover-src]").value = "";
+        showCover("");
+      });
       form.querySelector("[name=cover-file]").addEventListener("change", async function (event) {
         var file = event.target.files && event.target.files[0];
         if (!file) return;
@@ -1022,8 +1063,7 @@
           say(note, "Đang tải ảnh...", true);
           parsed.cover.src = await uploadSiteImage(file);
           form.querySelector("[name=cover-src]").value = parsed.cover.src;
-          preview.hidden = false;
-          preview.src = previewSrc(parsed.cover.src);
+          showCover(parsed.cover.src);
           say(note, "Đã tải. Bấm Lưu bài để khách thấy ảnh.", true);
         } catch (error) {
           say(note, error.message, false);
@@ -1049,15 +1089,7 @@
             move.addEventListener("click", function () {
               var next = index + pair[1];
               if (next < 0 || next >= parsed.blocks.length) return;
-              parsed.blocks = parsed.blocks.map(function (item, i) {
-                var current = form.querySelectorAll(".edit-block")[i];
-                if (!current) return item;
-                var type = current.getAttribute("data-type");
-                if (type === "heading") return { type: "heading", level: current.querySelector("[name=level]").value, text: current.querySelector("[name=text]").value.trim() };
-                if (type === "list") return { type: "list", ordered: current.querySelector("[name=ordered]").checked, items: current.querySelector("[name=items]").value.split("\n").map(function (line) { return line.trim(); }).filter(Boolean) };
-                if (type === "image") return { type: "image", src: current.querySelector("[name=src]").value.trim(), alt: current.querySelector("[name=alt]").value.trim() };
-                return { type: "html", html: current.querySelector("[name=html]").innerHTML };
-              });
+              parsed.blocks = readBlocks();
               var swap = parsed.blocks[index];
               parsed.blocks[index] = parsed.blocks[next];
               parsed.blocks[next] = swap;
@@ -1070,6 +1102,7 @@
           remove.className = "btn light";
           remove.textContent = "Xóa";
           remove.addEventListener("click", function () {
+            parsed.blocks = readBlocks();
             parsed.blocks.splice(index, 1);
             paintBlocks();
           });
@@ -1080,16 +1113,62 @@
             node.querySelector("[name=level]").value = block.level || "h2";
             node.querySelector("[name=text]").value = block.text || "";
           } else if (block.type === "list") {
-            node.insertAdjacentHTML("beforeend", '<label class="field"><input name="ordered" type="checkbox"> Đánh số</label><label class="field">Mỗi dòng một mục<textarea name="items" class="short"></textarea></label>');
-            node.querySelector("[name=ordered]").checked = Boolean(block.ordered);
-            node.querySelector("[name=items]").value = (block.items || []).map(function (item) { return item.replace(/<[^>]+>/g, ""); }).join("\n");
+            var tools = document.createElement("div");
+            tools.className = "row";
+            var addItem = document.createElement("button");
+            addItem.type = "button";
+            addItem.className = "btn light";
+            addItem.textContent = "Thêm mục";
+            addItem.addEventListener("click", function () {
+              var listNode = node.querySelector("[name=items]");
+              var item = document.createElement("li");
+              item.textContent = "";
+              listNode.appendChild(item);
+              item.focus();
+            });
+            var toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "btn light";
+            toggle.textContent = block.ordered ? "Bỏ đánh số" : "Đánh số";
+            toggle.addEventListener("click", function () {
+              parsed.blocks = readBlocks();
+              parsed.blocks[index].ordered = !parsed.blocks[index].ordered;
+              paintBlocks();
+            });
+            tools.appendChild(addItem);
+            tools.appendChild(toggle);
+            node.appendChild(tools);
+            var listNode = document.createElement(block.ordered ? "ol" : "ul");
+            listNode.className = "rich";
+            listNode.setAttribute("name", "items");
+            listNode.setAttribute("contenteditable", "true");
+            (block.items && block.items.length ? block.items : [""]).forEach(function (item) {
+              var li = document.createElement("li");
+              li.innerHTML = item || "";
+              listNode.appendChild(li);
+            });
+            node.appendChild(listNode);
           } else if (block.type === "image") {
-            node.insertAdjacentHTML("beforeend", '<img class="edit-preview" alt=""><label class="field">Chữ mô tả ảnh<input name="alt"></label><input type="hidden" name="src"><label class="field">Đổi ảnh<input name="file" type="file" accept="image/*"></label><p class="msg"></p>');
+            node.insertAdjacentHTML("beforeend", '<img class="edit-preview" alt=""><p class="desc img-empty">Chưa chọn ảnh.</p><label class="field">Chữ mô tả ảnh<input name="alt"></label><label class="field">Đường dẫn ảnh<input name="src" placeholder="Dán link ảnh nếu đã có"></label><label class="field">Đổi ảnh<input name="file" type="file" accept="image/*"></label><p class="msg"></p>');
             node.querySelector("[name=src]").value = block.src || "";
             node.querySelector("[name=alt]").value = block.alt || "";
             var image = node.querySelector(".edit-preview");
-            if (block.src) image.src = previewSrc(block.src);
-            else image.hidden = true;
+            var emptyImg = node.querySelector(".img-empty");
+            function showImage(src) {
+              if (src) {
+                image.hidden = false;
+                image.src = previewSrc(src);
+                emptyImg.hidden = true;
+              } else {
+                image.hidden = true;
+                image.removeAttribute("src");
+                emptyImg.hidden = false;
+              }
+            }
+            showImage(block.src);
+            node.querySelector("[name=src]").addEventListener("input", function () {
+              showImage(node.querySelector("[name=src]").value.trim());
+            });
             node.querySelector("[name=file]").addEventListener("change", async function (event) {
               var file = event.target.files && event.target.files[0];
               if (!file) return;
@@ -1098,8 +1177,7 @@
                 say(note, "Đang tải ảnh...", true);
                 var url = await uploadSiteImage(file);
                 node.querySelector("[name=src]").value = url;
-                image.hidden = false;
-                image.src = previewSrc(url);
+                showImage(url);
                 say(note, "Đã tải. Bấm Lưu bài để khách thấy ảnh.", true);
               } catch (error) {
                 say(note, error.message, false);
@@ -1136,19 +1214,17 @@
       paintBlocks();
       host.querySelectorAll("[data-add]").forEach(function (button) {
         button.addEventListener("click", function () {
-          parsed.blocks = Array.prototype.map.call(form.querySelectorAll(".edit-block"), function (node) {
-            var type = node.getAttribute("data-type");
-            if (type === "heading") return { type: "heading", level: node.querySelector("[name=level]").value, text: node.querySelector("[name=text]").value.trim() };
-            if (type === "list") return { type: "list", ordered: node.querySelector("[name=ordered]").checked, items: node.querySelector("[name=items]").value.split("\n").map(function (line) { return line.trim(); }).filter(Boolean) };
-            if (type === "image") return { type: "image", src: node.querySelector("[name=src]").value.trim(), alt: node.querySelector("[name=alt]").value.trim() };
-            return { type: "html", html: node.querySelector("[name=html]").innerHTML };
-          });
+          parsed.blocks = readBlocks();
           var kind = button.getAttribute("data-add");
           if (kind === "heading") parsed.blocks.push({ type: "heading", level: "h2", text: "" });
           else if (kind === "list") parsed.blocks.push({ type: "list", ordered: false, items: [""] });
           else if (kind === "image") parsed.blocks.push({ type: "image", src: "", alt: "" });
           else parsed.blocks.push({ type: "html", html: "<p></p>" });
           paintBlocks();
+          if (kind === "image") {
+            var files = blocks.querySelectorAll('.edit-block[data-type="image"] [name=file]');
+            if (files.length) files[files.length - 1].click();
+          }
         });
       });
     }
@@ -1166,7 +1242,7 @@
     });
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
-      var msg = form.querySelector(".msg");
+      var msg = form.querySelector("#save-msg");
       try {
         var main = htmlMode || !parsed ? form.main.value : readVisual();
         if (!form.title.value.trim() || !String(main).trim()) throw new Error("Tiêu đề và nội dung không được trống.");
@@ -1186,6 +1262,7 @@
     card.appendChild(form);
     root.appendChild(card);
     form._paintList = paintList;
+    form._paintVisual = paintVisual;
     form._setParsed = function (next) { parsed = next; htmlMode = false; };
     paintList();
     if (list.length === 1) openPage(list[0].path, form);
@@ -1195,9 +1272,9 @@
     var data = await api("/api/page?path=" + encodeURIComponent(file));
     currentPath = file;
     form.hidden = false;
-    form.setAttribute("data-title", data.title || "");
-    form.setAttribute("data-description", data.description || "");
-    form.setAttribute("data-canonical", data.canonical || "");
+    form.title.value = data.title || "";
+    form.description.value = data.description || "";
+    form.canonical.value = data.canonical || "";
     form.main.value = data.main.trim();
     form.querySelector("#edit-path").textContent = file;
     form.querySelector("#edit-open").href = file;
@@ -1207,26 +1284,10 @@
     form.querySelector("#html-edit").hidden = visual;
     form.querySelector("#toggle-html").hidden = !visual;
     form.querySelector("#toggle-html").textContent = "Sửa mã HTML";
-    if (visual) {
-      paintVisualOn(form);
-    } else {
-      form.querySelector("#html-edit").hidden = false;
-      form.querySelector("#visual-edit").replaceChildren();
-      form.querySelector("#html-edit").insertAdjacentHTML("afterbegin", "");
-      if (!form.title) {
-        form.querySelector("#html-edit").insertAdjacentHTML("afterbegin", '<label class="field">Tiêu đề trình duyệt<input name="title" required></label><label class="field">Mô tả Google<textarea name="description" class="short"></textarea></label><label class="field">Canonical<input name="canonical" placeholder="Để trống nếu giữ nguyên"></label>');
-      }
-      form.title.value = data.title;
-      form.description.value = data.description || "";
-      form.canonical.value = data.canonical || "";
-    }
+    if (visual) form._paintVisual();
+    else form.querySelector("#visual-edit").replaceChildren();
     if (form._paintList) form._paintList();
-    say(form.querySelector(".msg"), "", true);
-  }
-
-  function paintVisualOn(form) {
-    var event = new Event("repaint");
-    form.dispatchEvent(event);
+    say(form.querySelector("#save-msg"), "", true);
   }
 
   var note = document.querySelector("#cloud-note");

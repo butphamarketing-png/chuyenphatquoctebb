@@ -63,13 +63,14 @@ function safeFile(rel, ext) {
   return file;
 }
 
-function readBody(req) {
+function readBody(req, max) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
+    const limit = max || 2_000_000;
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 2_000_000) {
+      if (size > limit) {
         reject(new Error("too large"));
         req.destroy();
         return;
@@ -296,6 +297,31 @@ async function api(req, res, url) {
     const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [, ""])[1];
     const main = (html.match(/<main>([\s\S]*?)<\/main>/i) || [, ""])[1];
     send(res, 200, { title, main });
+    return;
+  }
+  if (url.pathname === "/api/upload" && req.method === "POST") {
+    const body = await readBody(req, 8_000_000);
+    const ext = String(path.extname(String(body.name || "")).toLowerCase());
+    const allowed = { ".png": true, ".jpg": true, ".jpeg": true, ".webp": true, ".gif": true };
+    if (!allowed[ext]) {
+      send(res, 400, { error: "Chỉ nhận ảnh PNG, JPG, WEBP hoặc GIF." });
+      return;
+    }
+    const raw = String(body.data || "");
+    if (!raw) {
+      send(res, 400, { error: "Chưa có ảnh." });
+      return;
+    }
+    const buf = Buffer.from(raw, "base64");
+    if (!buf.length || buf.length > 5_000_000) {
+      send(res, 400, { error: "Ảnh quá lớn." });
+      return;
+    }
+    const dir = path.join(root, "assets", "uploads");
+    fs.mkdirSync(dir, { recursive: true });
+    const name = Date.now() + "-" + crypto.randomBytes(3).toString("hex") + ext;
+    fs.writeFileSync(path.join(dir, name), buf);
+    send(res, 200, { url: "/assets/uploads/" + name });
     return;
   }
   if (url.pathname === "/api/page" && req.method === "POST") {
