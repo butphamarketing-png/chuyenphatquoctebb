@@ -2,9 +2,9 @@
   var root = document.getElementById("review-list");
   if (!root) return;
   var slides = [
-    { text: "Very good nha. Nhân viên vui vẻ, nhiệt tình, tư vấn rõ ràng minh bạch. Vote 5 sao.", time: "08:56" },
-    { text: "Hàng đi nhanh hơn em nghĩ. Giá báo rõ, không phát sinh thêm.", time: "18:08" },
-    { text: "Gửi thứ bảy, đầu tuần người nhận đã có hàng. Đóng gói kỹ.", time: "13:47" }
+    { text: "Gọi hỏi gửi Mỹ, bên B&B báo lại theo số kg.", time: "08:56" },
+    { text: "Cước được nói trước. Phụ phí hỏi thêm khi có.", time: "18:08" },
+    { text: "Nhân viên hỏi rõ địa chỉ người nhận trước khi nhận hàng.", time: "13:47" }
   ];
   var dialog = document.createElement("dialog");
   dialog.className = "shot";

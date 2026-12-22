@@ -23,7 +23,7 @@
         "time1": "1–3 ngày làm việc",
         "line2": "International Economy",
         "time2": "3–5 ngày làm việc",
-        "fit": "Hàng thương mại điện tử và hàng mẫu cần cân bằng giữa tốc độ và chi phí.",
+        "fit": "Hợp với kiện bán hàng online và hàng mẫu, khi khách cần chọn giữa thời gian và cước.",
         "href": "hang-fedex.html",
         "btn": "Xem dịch vụ FedEx",
         "kind": "fedex"
@@ -34,7 +34,7 @@
         "time1": "1–3 ngày làm việc",
         "line2": "Economy Select",
         "time2": "3–5 ngày làm việc",
-        "fit": "Tài liệu, hàng mẫu và kiện cần giao nhanh tới Mỹ, Úc, Nhật, châu Âu.",
+        "fit": "Hợp với giấy tờ, hàng mẫu và kiện cần đi nhanh sang Mỹ, Úc, Nhật hoặc châu Âu.",
         "href": "hang-dhl.html",
         "btn": "Xem dịch vụ DHL Express",
         "kind": "dhl"
@@ -45,7 +45,7 @@
         "time1": "1–3 ngày làm việc",
         "line2": "Expedited",
         "time2": "3–5 ngày làm việc",
-        "fit": "Hàng nặng, kiện trên 30 kg và tuyến Mỹ, châu Âu.",
+        "fit": "Hợp với kiện nặng, từ khoảng 30 kg, trên tuyến Mỹ và châu Âu.",
         "href": "hang-ups.html",
         "btn": "Xem dịch vụ UPS",
         "kind": "ups"
@@ -54,7 +54,7 @@
   },
   "lanes": {
     "title": "Tuyến phổ biến",
-    "lead": "Những tuyến vận chuyển quốc tế được khách chọn nhiều nhất.",
+    "lead": "Các tuyến B&B nhận hỏi nhiều từ TP.HCM.",
     "cta": "Tính cước các tuyến"
   },
   "about": {
@@ -63,7 +63,7 @@
     "image": "assets/slides/2.jpg"
   },
   "flow": {
-    "title": "Quy trình gửi hàng chuyên nghiệp",
+    "title": "Các bước gửi hàng với B&B",
     "lead": "Từ khâu tư vấn đến khi hàng đến tay người nhận, mọi bước đều được thực hiện chuyên nghiệp, nhanh chóng và an toàn.",
     "steps": [
       { "title": "Tư vấn và báo giá", "text": "Tiếp nhận thông tin, tư vấn tuyến gửi phù hợp và báo giá nhanh." },
@@ -80,7 +80,7 @@
     "items": [
       { "title": "Uy tín", "text": "Gửi chính ngạch qua mạng lưới DHL, FedEx và UPS." },
       { "title": "An toàn", "text": "Hàng hóa được kiểm tra, đóng gói chuyên nghiệp." },
-      { "title": "Nhanh chóng", "text": "Thời gian vận chuyển tối ưu, đúng cam kết." },
+      { "title": "Nhanh chóng", "text": "Mốc ngày là thường gặp, không phải cam kết từng vận đơn." },
       { "title": "Hỗ trợ tận tâm", "text": "Tư vấn và xử lý mọi yêu cầu kịp thời." }
     ]
   },
@@ -88,9 +88,9 @@
     "title": "Phản hồi khách hàng",
     "lead": "Những chia sẻ minh họa. Sẽ thay bằng phản hồi thật của khách B&B.",
     "items": [
-      { "text": "Very good nha. Nhân viên vui vẻ, nhiệt tình, tư vấn rõ ràng minh bạch. Vote 5 sao.", "time": "08:56" },
-      { "text": "Hàng đi nhanh hơn em nghĩ. Giá báo rõ, không phát sinh thêm.", "time": "18:08" },
-      { "text": "Gửi thứ bảy, đầu tuần người nhận đã có hàng. Đóng gói kỹ.", "time": "13:47" }
+      { "text": "Gọi hỏi gửi Mỹ, bên B&B báo lại theo số kg.", "time": "08:56" },
+      { "text": "Cước được nói trước. Phụ phí hỏi thêm khi có.", "time": "18:08" },
+      { "text": "Nhân viên hỏi rõ địa chỉ người nhận trước khi nhận hàng.", "time": "13:47" }
     ]
   },
   "consult": {

@@ -3,15 +3,15 @@
   if (!root) return;
   var builtin = [
     {
-      text: "Very good nha. Nhân viên vui vẻ, nhiệt tình, tư vấn rõ ràng minh bạch. Vote 5 sao.",
+      text: "Gọi hỏi gửi Mỹ, bên B&B báo lại theo số kg.",
       time: "08:56"
     },
     {
-      text: "Hàng đi nhanh hơn em nghĩ. Giá báo rõ, không phát sinh thêm.",
+      text: "Cước được nói trước. Phụ phí hỏi thêm khi có.",
       time: "18:08"
     },
     {
-      text: "Gửi thứ bảy, đầu tuần người nhận đã có hàng. Đóng gói kỹ.",
+      text: "Nhân viên hỏi rõ địa chỉ người nhận trước khi nhận hàng.",
       time: "13:47"
     }
   ];
