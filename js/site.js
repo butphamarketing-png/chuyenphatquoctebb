@@ -158,6 +158,9 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
     if (lang === "en" && enArticle[file]) {
       viHref = "../bai-viet/" + enArticle[file];
       enHref = file;
+    } else if (lang === "en" && /^article-/.test(file) && file !== "articles.html") {
+      viHref = "../bai-viet/" + file.replace(/^article-/, "");
+      enHref = file;
     } else if (lang === "en") {
       viHref = "../" + (enToVi[file] || "index.html");
       enHref = enToVi[file] ? file : "index.html";
@@ -166,7 +169,7 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
       enHref = "../en/" + articleMap[file];
     } else if (lang === "vi" && inArticles) {
       viHref = file;
-      enHref = "../en/articles.html";
+      enHref = "../en/article-" + file;
     } else if (lang === "vi") {
       viHref = file;
       enHref = root + "en/" + (viToEn[file] || "index.html");

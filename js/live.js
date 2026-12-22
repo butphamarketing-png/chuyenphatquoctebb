@@ -209,6 +209,41 @@
   }
 
   var path = pagePath();
+  function applyArticles(index) {
+    var added = (index && index.added) || [];
+    var deleted = (index && index.deleted) || [];
+    var list = document.querySelector(".post-list");
+    if (list && (path === "bai-viet.html" || path === "en/articles.html")) {
+      deleted.forEach(function (item) {
+        var href = path === "en/articles.html" ? String(item).replace(/^en\//, "") : item;
+        list.querySelectorAll("a.post-card").forEach(function (card) {
+          if (card.getAttribute("href") === href || card.getAttribute("href") === item) card.remove();
+        });
+      });
+      added.forEach(function (item) {
+        var href = path === "en/articles.html" ? String(item.en || "").replace(/^en\//, "") : item.vi;
+        var title = path === "en/articles.html" ? (item.enTitle || item.title) : item.title;
+        var lead = path === "en/articles.html" ? (item.enLead || item.lead) : item.lead;
+        if (!href || list.querySelector('a.post-card[href="' + href + '"]')) return;
+        var card = document.createElement("a");
+        card.className = "post-card";
+        card.href = href;
+        card.innerHTML = "<strong></strong><span></span>";
+        card.querySelector("strong").textContent = title || href;
+        card.querySelector("span").textContent = lead || "";
+        list.appendChild(card);
+      });
+    }
+    if (deleted.indexOf(path) >= 0) {
+      var main = document.querySelector("main");
+      if (main) {
+        var vi = path.indexOf("en/") !== 0;
+        main.innerHTML = vi
+          ? '<section class="page-head"><div class="wrap"><h1>Bài viết đã được gỡ</h1><p class="lead">Bài này không còn trên website.</p></div></section><section class="section"><div class="wrap prose"><p><a href="../bai-viet.html">Về danh sách bài viết</a></p></div></section>'
+          : '<section class="page-head"><div class="wrap"><h1>This article was removed</h1><p class="lead">This page is no longer on the website.</p></div></section><section class="section"><div class="wrap prose"><p><a href="articles.html">All articles</a></p></div></section>';
+      }
+    }
+  }
   function fileOf(href) {
     var clean = String(href || "").split("?")[0].split("#")[0];
     var name = clean.split("/").pop();
@@ -238,6 +273,19 @@
     if (row && main && row.main_html) {
       main.innerHTML = row.main_html;
       if (row.title) document.title = row.title.replace(/<[^>]+>/g, "");
+      var robots = document.querySelector('meta[name="robots"]');
+      if (robots && /noindex/i.test(robots.getAttribute("content") || "")) robots.remove();
+      var canon = document.querySelector('link[rel="canonical"]');
+      if (canon) canon.setAttribute("href", "https://chuyenphatbbexpress.com/" + path);
+      var ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) ogUrl.setAttribute("content", "https://chuyenphatbbexpress.com/" + path);
+      var ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle && row.title) ogTitle.setAttribute("content", row.title.replace(/<[^>]+>/g, ""));
+    } else if (main && (/^bai-viet\/.+/.test(path) || /^en\/article-/.test(path)) && document.querySelector('meta[name="robots"][content="noindex,nofollow"]')) {
+      var viMissing = path.indexOf("en/") !== 0;
+      main.innerHTML = viMissing
+        ? '<section class="page-head"><div class="wrap"><h1>Không thấy bài viết</h1><p class="lead">Đường dẫn này chưa có bài.</p></div></section><section class="section"><div class="wrap prose"><p><a href="../bai-viet.html">Về danh sách bài viết</a></p></div></section>'
+        : '<section class="page-head"><div class="wrap"><h1>Article not found</h1><p class="lead">This address has no article.</p></div></section><section class="section"><div class="wrap prose"><p><a href="articles.html">All articles</a></p></div></section>';
     }
     return client.from("site_settings").select("id,value");
   }).then(function (result) {
@@ -272,6 +320,10 @@
       } catch (error) { /* giữ menu trong file */ }
     }
     applyHome(rows);
+    var articleRow = rows.find(function (row) { return row.id === "articles:index"; });
+    if (articleRow) {
+      try { applyArticles(JSON.parse(articleRow.value)); } catch (error) { /* giữ danh sách trong file */ }
+    }
     if (location.hash) {
       var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (target) target.scrollIntoView();

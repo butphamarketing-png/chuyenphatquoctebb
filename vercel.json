@@ -1506,6 +1506,22 @@
     {
       "source": "/tra-cuu/",
       "destination": "/tra-cuu.html"
+    },
+    {
+      "source": "/bai-viet/:slug",
+      "destination": "/bai-viet-mau.html"
+    },
+    {
+      "source": "/bai-viet/:slug.html",
+      "destination": "/bai-viet-mau.html"
+    },
+    {
+      "source": "/en/article-:slug",
+      "destination": "/en/article-mau.html"
+    },
+    {
+      "source": "/en/article-:slug.html",
+      "destination": "/en/article-mau.html"
     }
   ]
 }

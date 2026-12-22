@@ -16,7 +16,7 @@
     ]},
     { key: "content", label: "NỘI DUNG", items: [
       { view: "inbox", label: "Hộp thư liên hệ", desc: "Form báo giá từ trang chủ", badge: true },
-      { view: "posts", label: "Bài viết", desc: "Sửa chữ, tiêu đề và ảnh từng bài" },
+      { view: "posts", label: "Bài viết", desc: "Thêm, sửa, xóa bài và ảnh" },
       { view: "routes", label: "Trang tuyến", desc: "Các nước đang nhận gửi" },
       { view: "services", label: "Trang dịch vụ", desc: "Chuyển phát và từng hãng" },
       { view: "policies", label: "Chính sách", desc: "Điều khoản, bảo mật, khiếu nại" }
@@ -57,6 +57,45 @@
     return path;
   }
 
+  function slugify(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  }
+
+  function isArticlePath(file) {
+    return /^(bai-viet\/[^/]+\.html|en\/article-[^/]+\.html)$/.test(file) && file !== "en/articles.html";
+  }
+
+  function articlePair(file) {
+    if (String(file).indexOf("en/") === 0) return { vi: "bai-viet/" + String(file).replace(/^en\/article-/, ""), en: file };
+    return { vi: file, en: "en/article-" + String(file).split("/").pop() };
+  }
+
+  function articleMain(lang, title, lead) {
+    var safeTitle = escapeHtml(title);
+    var safeLead = escapeHtml(lead);
+    if (lang === "en") {
+      return '<section class="page-head"><div class="wrap"><p class="kicker">ARTICLE</p><h1>' + safeTitle + '</h1><p class="lead">' + safeLead + '</p></div></section><section class="section"><div class="wrap prose"><p>' + safeLead + '</p><p><a class="btn" href="quote.html">See rates</a> <a class="btn light" href="contact.html">Ask us</a></p><p><a href="articles.html">All articles</a></p></div></section>';
+    }
+    return '<section class="page-head"><div class="wrap"><p class="kicker">BÀI VIẾT</p><h1>' + safeTitle + '</h1><p class="lead">' + safeLead + '</p></div></section><section class="section"><div class="wrap prose"><p>' + safeLead + '</p><p><a class="btn" href="../bao-gia.html">Xem bảng cước</a> <a class="btn light" href="../lien-he.html">Nhờ tư vấn</a></p><p><a href="../bai-viet.html">Về danh sách bài viết</a></p></div></section>';
+  }
+
+  async function loadArticleIndex() {
+    if (!remote || !cloud) return { added: [], deleted: [] };
+    var row = await cloud.from("site_settings").select("value").eq("id", "articles:index").maybeSingle();
+    if (row.error) throw new Error(row.error.message);
+    if (!row.data || !row.data.value) return { added: [], deleted: [] };
+    try { return JSON.parse(row.data.value); } catch (error) { return { added: [], deleted: [] }; }
+  }
+
+  async function saveArticleIndex(index) {
+    var saved = await cloud.from("site_settings").upsert({
+      id: "articles:index",
+      label: "Danh sách bài viết",
+      value: JSON.stringify({ added: index.added || [], deleted: index.deleted || [] })
+    });
+    if (saved.error) throw new Error(saved.error.message);
+  }
+
   function readHtmlBits(html) {
     var title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "";
     var main = (html.match(/<main[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || "";
@@ -83,13 +122,19 @@
       if (saved.error) throw new Error(saved.error.message);
       var titles = {};
       (saved.data || []).forEach(function (row) { titles[row.path] = row.title; });
-      var pages = [];
+      var listed = [];
       xml.replace(/<loc>([^<]+)<\/loc>/g, function (_, loc) {
         var file = pagePathFromLoc(loc);
-        if (file === "adminbp.html" || file === "quan-tri.html") return;
-        pages.push({ path: file, title: titles[file] || file });
+        if (file === "adminbp.html" || file === "quan-tri.html" || file === "bai-viet-mau.html" || file === "en/article-mau.html") return;
+        listed.push({ path: file, title: titles[file] || file });
       });
-      return { pages: pages };
+      var index = await loadArticleIndex();
+      (index.added || []).forEach(function (item) {
+        if (item.vi && !listed.some(function (page) { return page.path === item.vi; })) listed.push({ path: item.vi, title: item.title || item.vi });
+        if (item.en && !listed.some(function (page) { return page.path === item.en; })) listed.push({ path: item.en, title: item.enTitle || item.title || item.en });
+      });
+      listed = listed.filter(function (page) { return (index.deleted || []).indexOf(page.path) < 0; });
+      return { pages: listed };
     }
     if (path === "/api/leads" && (!options || options.method !== "POST")) {
       var leads = await cloud.from("leads").select("id,created_at,name,phone,email,need,note").order("created_at", { ascending: false });
@@ -135,7 +180,9 @@
         }
         return saved;
       }
-      var html = await fetch("/" + file).then(function (response) { return response.text(); });
+      var response = await fetch("/" + file);
+      if (!response.ok) throw new Error("Không thấy trang.");
+      var html = await response.text();
       var bits = readHtmlBits(html);
       if (!bits.main) throw new Error("Trang này không có khối nội dung để sửa.");
       bits.description = decodeHtml((html.match(/<meta name="description" content="([^"]*)"/i) || [])[1] || "");
@@ -156,7 +203,60 @@
         value: JSON.stringify({ description: body.description || "", canonical: body.canonical || "" })
       });
       if (savedSeo.error) throw new Error(savedSeo.error.message);
+      if (isArticlePath(body.path)) {
+        var indexSave = await loadArticleIndex();
+        var heading = decodeHtml(((String(body.main || "").match(/<h1>([\s\S]*?)<\/h1>/i) || [])[1] || "").replace(/<[^>]+>/g, "")).trim();
+        var leadText = decodeHtml(((String(body.main || "").match(/class="lead">([\s\S]*?)<\/p>/i) || [])[1] || "").replace(/<[^>]+>/g, "")).trim();
+        indexSave.added = (indexSave.added || []).map(function (item) {
+          if (item.vi === body.path) return Object.assign({}, item, { title: heading || item.title, lead: leadText || item.lead });
+          if (item.en === body.path) return Object.assign({}, item, { enTitle: heading || item.enTitle, enLead: leadText || item.enLead });
+          return item;
+        });
+        await saveArticleIndex(indexSave);
+      }
       return { ok: true };
+    }
+    if (path === "/api/article") {
+      var index = await loadArticleIndex();
+      index.added = index.added || [];
+      index.deleted = index.deleted || [];
+      if (body.action === "delete") {
+        if (!isArticlePath(body.path)) throw new Error("Chỉ xóa được bài viết.");
+        var pair = articlePair(body.path);
+        [pair.vi, pair.en].forEach(function (item) {
+          if (index.deleted.indexOf(item) < 0) index.deleted.push(item);
+        });
+        index.added = index.added.filter(function (item) { return item.vi !== pair.vi && item.en !== pair.en; });
+        await saveArticleIndex(index);
+        await cloud.from("pages").delete().in("path", [pair.vi, pair.en]);
+        return { ok: true };
+      }
+      var title = String(body.title || "").trim();
+      var lead = String(body.lead || body.description || title).trim();
+      var description = String(body.description || lead).trim();
+      var slug = slugify(body.slug || title);
+      if (!title || !slug) throw new Error("Cần tiêu đề bài.");
+      var vi = "bai-viet/" + slug + ".html";
+      var en = "en/article-" + slug + ".html";
+      var taken = await cloud.from("pages").select("path").in("path", [vi, en]);
+      if (taken.error) throw new Error(taken.error.message);
+      var listed = await remoteApi("/api/pages");
+      var exists = (taken.data || []).length > 0 || (listed.pages || []).some(function (page) { return page.path === vi || page.path === en; });
+      if (exists) throw new Error("Đường dẫn bài đã có.");
+      var viMain = articleMain("vi", title, lead);
+      var enMain = articleMain("en", title, lead);
+      var savedVi = await cloud.from("pages").upsert({ path: vi, title: title + " | B&B Express", main_html: viMain, updated_at: new Date().toISOString() });
+      if (savedVi.error) throw new Error(savedVi.error.message);
+      var savedEn = await cloud.from("pages").upsert({ path: en, title: title + " | B&B Express", main_html: enMain, updated_at: new Date().toISOString() });
+      if (savedEn.error) throw new Error(savedEn.error.message);
+      await cloud.from("site_settings").upsert([
+        { id: "seo:" + vi, label: "SEO " + vi, value: JSON.stringify({ description: description, canonical: "https://chuyenphatbbexpress.com/" + vi }) },
+        { id: "seo:" + en, label: "SEO " + en, value: JSON.stringify({ description: description, canonical: "https://chuyenphatbbexpress.com/" + en }) }
+      ]);
+      index.deleted = index.deleted.filter(function (item) { return item !== vi && item !== en; });
+      index.added.push({ vi: vi, en: en, title: title, lead: lead, enTitle: title, enLead: lead });
+      await saveArticleIndex(index);
+      return { ok: true, path: vi, enPath: en };
     }
     if (path === "/api/cms" && (!options || options.method !== "POST")) {
       var fileCms = await fetch("/data/cms.json").then(function (response) { return response.json(); });
@@ -285,7 +385,7 @@
     else if (name === "inbox") paintInbox(root);
     else if (name === "info") paintInfo(root);
     else if (name === "home") paintHome(root);
-    else if (name === "posts") paintEditor(root, pages.filter(function (page) { return page.path.indexOf("bai-viet/") === 0 || page.path.indexOf("en/article") === 0; }));
+    else if (name === "posts") paintEditor(root, pages.filter(function (page) { return isArticlePath(page.path); }));
     else if (name === "routes") paintEditor(root, pages.filter(function (page) { return page.path.indexOf("gui-hang-di-") === 0; }));
     else if (name === "services") paintEditor(root, pages.filter(function (page) { return /^(dich-vu|hang-dhl|hang-fedex|hang-ups|en\/services|en\/dhl|en\/fedex|en\/ups)\.html$/.test(page.path); }));
     else if (name === "policies") paintEditor(root, pages.filter(function (page) { return /dieu-khoan|bao-mat|boi-thuong|khieu-nai|en\/(terms|privacy|claims|complaints)/.test(page.path); }));
@@ -970,30 +1070,115 @@
   function paintEditor(root, list) {
     var card = document.createElement("article");
     card.className = "card";
+    var postsMode = view === "posts";
+    var toolbar = document.createElement("div");
+    toolbar.className = "row";
+    if (postsMode) {
+      var addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn";
+      addBtn.textContent = "+ Thêm bài";
+      addBtn.addEventListener("click", function () {
+        currentPath = "";
+        form.hidden = true;
+        createForm.hidden = false;
+        createForm.title.value = "";
+        createForm.slug.value = "";
+        createForm.lead.value = "";
+        createForm.description.value = "";
+        say(createForm.querySelector(".msg"), "", true);
+        paintList();
+      });
+      toolbar.appendChild(addBtn);
+    }
     var search = document.createElement("input");
     search.className = "search";
     search.placeholder = "Tìm theo tên bài hoặc tiêu đề";
     var box = document.createElement("div");
     box.className = "list";
+    var createForm = document.createElement("form");
+    createForm.hidden = true;
+    createForm.innerHTML = '<h3>Thêm bài mới</h3><label class="field">Tiêu đề bài<input name="title" required></label><label class="field">Đường dẫn<input name="slug" placeholder="tu-dong-theo-tieu-de"></label><label class="field">Đoạn dẫn<textarea name="lead" class="short"></textarea></label><label class="field">Mô tả Google<textarea name="description" class="short"></textarea></label><p class="row"><button class="btn" type="submit">Lưu bài mới</button><button class="btn light" type="button" id="cancel-create">Hủy</button><span class="msg"></span></p>';
+    createForm.title.addEventListener("input", function () {
+      if (!createForm.slug.dataset.locked) createForm.slug.value = slugify(createForm.title.value);
+    });
+    createForm.slug.addEventListener("input", function () { createForm.slug.dataset.locked = "1"; });
+    createForm.querySelector("#cancel-create").addEventListener("click", function () { createForm.hidden = true; });
+    createForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var msg = createForm.querySelector(".msg");
+      try {
+        var created = await api("/api/article", { method: "POST", body: JSON.stringify({ title: createForm.title.value.trim(), slug: createForm.slug.value.trim(), lead: createForm.lead.value.trim(), description: createForm.description.value.trim() }) });
+        var pageData = await api("/api/pages");
+        pages = pageData.pages;
+        list = pages.filter(function (page) { return isArticlePath(page.path); });
+        createForm.hidden = true;
+        paintList();
+        await openPage(created.path, form);
+        say(form.querySelector("#save-msg"), "Đã thêm bài. Sửa nội dung rồi bấm Lưu bài.", true);
+      } catch (error) {
+        say(msg, error.message, false);
+      }
+    });
     var form = document.createElement("form");
     form.hidden = true;
-    form.innerHTML = '<p class="desc" id="edit-path"></p><label class="field">Tiêu đề trình duyệt<input name="title" required></label><label class="field">Mô tả Google<textarea name="description" class="short"></textarea></label><label class="field">Canonical<input name="canonical" placeholder="Để trống nếu giữ nguyên"></label><div id="visual-edit"></div><div id="html-edit" hidden><label class="field">Nội dung trang<textarea name="main"></textarea></label></div><p class="row"><button class="btn" type="submit">Lưu bài</button><button class="btn light" type="button" id="toggle-html">Sửa mã HTML</button><a class="btn light" id="edit-open" target="_blank" rel="noopener">Xem trang</a><span class="msg" id="save-msg"></span></p>';
+    form.innerHTML = '<p class="desc" id="edit-path"></p><label class="field">Tiêu đề trình duyệt<input name="title" required></label><label class="field">Mô tả Google<textarea name="description" class="short"></textarea></label><label class="field">Canonical<input name="canonical" placeholder="Để trống nếu giữ nguyên"></label><div id="visual-edit"></div><div id="html-edit" hidden><label class="field">Nội dung trang<textarea name="main"></textarea></label></div><p class="row"><button class="btn" type="submit">Lưu bài</button><button class="btn light" type="button" id="toggle-html">Sửa mã HTML</button><a class="btn light" id="edit-open" target="_blank" rel="noopener">Xem trang</a><button class="btn light" type="button" id="delete-page" hidden>Xóa bài</button><span class="msg" id="save-msg"></span></p>';
     var parsed = null;
     var htmlMode = false;
+    async function removeArticle(file) {
+      if (!isArticlePath(file)) return;
+      if (!confirm("Xóa bài này? Khách sẽ không còn thấy bài trên website.")) return;
+      await api("/api/article", { method: "POST", body: JSON.stringify({ action: "delete", path: file }) });
+      var pageData = await api("/api/pages");
+      pages = pageData.pages;
+      list = pages.filter(function (page) { return postsMode ? isArticlePath(page.path) : true; });
+      if (postsMode) list = pages.filter(function (page) { return isArticlePath(page.path); });
+      currentPath = "";
+      form.hidden = true;
+      paintList();
+    }
     function paintList() {
       var query = search.value.trim().toLowerCase();
       box.replaceChildren();
       list.filter(function (page) {
         return !query || page.path.toLowerCase().indexOf(query) >= 0 || page.title.toLowerCase().indexOf(query) >= 0;
       }).forEach(function (page) {
-        var button = document.createElement("button");
-        button.type = "button";
-        button.className = page.path === currentPath ? "on" : "";
-        button.innerHTML = "<strong></strong><small></small>";
-        button.querySelector("strong").textContent = page.title || page.path;
-        button.querySelector("small").textContent = page.path;
-        button.addEventListener("click", function () { openPage(page.path, form); });
-        box.appendChild(button);
+        if (!postsMode) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = page.path === currentPath ? "on" : "";
+          button.innerHTML = "<strong></strong><small></small>";
+          button.querySelector("strong").textContent = page.title || page.path;
+          button.querySelector("small").textContent = page.path;
+          button.addEventListener("click", function () { openPage(page.path, form); });
+          box.appendChild(button);
+          return;
+        }
+        var row = document.createElement("div");
+        row.className = "post-row" + (page.path === currentPath ? " on" : "");
+        row.innerHTML = "<div class=\"grow\"><strong></strong><small></small></div>";
+        row.querySelector("strong").textContent = page.title || page.path;
+        row.querySelector("small").textContent = page.path;
+        [["Sửa", "edit"], ["Xem", "view"], ["Xóa", "delete"]].forEach(function (pair) {
+          var action = document.createElement(pair[1] === "view" ? "a" : "button");
+          action.className = "btn light";
+          action.textContent = pair[0];
+          if (pair[1] === "view") {
+            action.href = page.path;
+            action.target = "_blank";
+            action.rel = "noopener";
+          } else {
+            action.type = "button";
+            action.addEventListener("click", function () {
+              if (pair[1] === "edit") {
+                createForm.hidden = true;
+                openPage(page.path, form);
+              } else removeArticle(page.path).catch(function (error) { alert(error.message); });
+            });
+          }
+          row.appendChild(action);
+        });
+        box.appendChild(row);
       });
     }
     function readBlocks() {
@@ -1229,6 +1414,9 @@
       });
     }
     search.addEventListener("input", paintList);
+    form.querySelector("#delete-page").addEventListener("click", function () {
+      removeArticle(currentPath).catch(function (error) { say(form.querySelector("#save-msg"), error.message, false); });
+    });
     form.querySelector("#toggle-html").addEventListener("click", function () {
       htmlMode = !htmlMode;
       if (htmlMode) form.main.value = parsed ? readVisual() : form.main.value;
@@ -1257,8 +1445,10 @@
         say(msg, error.message, false);
       }
     });
+    if (postsMode) card.appendChild(toolbar);
     card.appendChild(search);
     card.appendChild(box);
+    card.appendChild(createForm);
     card.appendChild(form);
     root.appendChild(card);
     form._paintList = paintList;
@@ -1278,6 +1468,7 @@
     form.main.value = data.main.trim();
     form.querySelector("#edit-path").textContent = file;
     form.querySelector("#edit-open").href = file;
+    form.querySelector("#delete-page").hidden = !isArticlePath(file);
     var visual = canVisualEdit(data.main);
     form._setParsed(visual ? parseArticle(data.main) : null);
     form.querySelector("#visual-edit").hidden = !visual;

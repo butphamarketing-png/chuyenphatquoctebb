@@ -54,6 +54,63 @@ function readJson(file, fallback) {
   }
 }
 
+function slugify(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+function articleMain(lang, title, lead) {
+  const safeTitle = String(title || "").replace(/[<>]/g, "");
+  const safeLead = String(lead || "").replace(/[<>]/g, "");
+  if (lang === "en") {
+    return `<section class="page-head"><div class="wrap"><p class="kicker">ARTICLE</p><h1>${safeTitle}</h1><p class="lead">${safeLead}</p></div></section><section class="section"><div class="wrap prose"><p>${safeLead}</p><p><a class="btn" href="quote.html">See rates</a> <a class="btn light" href="contact.html">Ask us</a></p><p><a href="articles.html">All articles</a></p></div></section>`;
+  }
+  return `<section class="page-head"><div class="wrap"><p class="kicker">BÀI VIẾT</p><h1>${safeTitle}</h1><p class="lead">${safeLead}</p></div></section><section class="section"><div class="wrap prose"><p>${safeLead}</p><p><a class="btn" href="../bao-gia.html">Xem bảng cước</a> <a class="btn light" href="../lien-he.html">Nhờ tư vấn</a></p><p><a href="../bai-viet.html">Về danh sách bài viết</a></p></div></section>`;
+}
+
+function writeArticleFile(rel, lang, title, description, main) {
+  const template = lang === "en" ? path.join(root, "en", "article-mau.html") : path.join(root, "bai-viet-mau.html");
+  const file = safeFile(rel, ".html");
+  if (!file) throw new Error("Đường dẫn bài không hợp lệ.");
+  let html = fs.readFileSync(template, "utf8");
+  const pageTitle = `${title} | B&B Express`;
+  html = html
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${pageTitle}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/i, `<meta name="description" content="${String(description || "").replace(/"/g, "")}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/i, `<link rel="canonical" href="https://chuyenphatbbexpress.com/${rel}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/i, `<meta property="og:title" content="${pageTitle}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/i, `<meta property="og:description" content="${String(description || "").replace(/"/g, "")}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/i, `<meta property="og:url" content="https://chuyenphatbbexpress.com/${rel}">`)
+    .replace(/<main>[\s\S]*?<\/main>/i, `<main>${main}</main>`)
+    .replace(/\s*<meta name="robots" content="noindex,nofollow">/i, "");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, html);
+}
+
+function addListCard(listFile, href, title, lead) {
+  const file = path.join(root, listFile);
+  let html = fs.readFileSync(file, "utf8");
+  if (html.indexOf(`href="${href}"`) >= 0) return;
+  const card = `<a class="post-card" href="${href}"><strong>${title}</strong><span>${lead}</span></a>`;
+  if (html.indexOf("</div></section>") < 0) throw new Error("Không thêm được bài vào danh sách.");
+  html = html.replace("</div></section>", `${card}</div></section>`);
+  fs.writeFileSync(file, html);
+}
+
+function removeListCard(listFile, href) {
+  const file = path.join(root, listFile);
+  let html = fs.readFileSync(file, "utf8");
+  html = html.replace(new RegExp(`<a class="post-card" href="${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">[\\s\\S]*?<\\/a>`), "");
+  fs.writeFileSync(file, html);
+}
+
 function safeFile(rel, ext) {
   const clean = String(rel || "").replace(/\\/g, "/").replace(/^\/+/, "");
   if (!clean || clean.includes("\0") || clean.split("/").includes("..")) return null;
@@ -195,6 +252,16 @@ const server = http.createServer(async (req, res) => {
   }
   fs.readFile(file, (err, data) => {
     if (err) {
+      const clean = String(name || "").replace(/^\/+/, "");
+      const template = /^bai-viet\/[^/]+\.html$/i.test(clean)
+        ? path.join(root, "bai-viet-mau.html")
+        : /^en\/article-[^/]+\.html$/i.test(clean)
+          ? path.join(root, "en", "article-mau.html")
+          : "";
+      if (template && fs.existsSync(template)) {
+        send(res, 200, fs.readFileSync(template), types[".html"]);
+        return;
+      }
       send(res, 404, "Not found", "text/plain; charset=utf-8");
       return;
     }
@@ -282,7 +349,7 @@ async function api(req, res, url) {
     return;
   }
   if (url.pathname === "/api/pages" && req.method === "GET") {
-    const pages = listHtml(root, root).filter((page) => page.path !== "adminbp.html" && page.path !== "quan-tri.html");
+    const pages = listHtml(root, root).filter((page) => page.path !== "adminbp.html" && page.path !== "quan-tri.html" && page.path !== "bai-viet-mau.html" && page.path !== "en/article-mau.html");
     pages.sort((a, b) => a.path.localeCompare(b.path, "vi"));
     send(res, 200, { pages });
     return;
@@ -322,6 +389,49 @@ async function api(req, res, url) {
     const name = Date.now() + "-" + crypto.randomBytes(3).toString("hex") + ext;
     fs.writeFileSync(path.join(dir, name), buf);
     send(res, 200, { url: "/assets/uploads/" + name });
+    return;
+  }
+  if (url.pathname === "/api/article" && req.method === "POST") {
+    const body = await readBody(req);
+    if (body.action === "delete") {
+      const target = String(body.path || "");
+      if (!/^(bai-viet\/[^/]+\.html|en\/article-[^/]+\.html)$/.test(target)) {
+        send(res, 400, { error: "Chỉ xóa được bài viết." });
+        return;
+      }
+      const pair = target.indexOf("en/") === 0
+        ? { vi: "bai-viet/" + target.replace(/^en\/article-/, ""), en: target }
+        : { vi: target, en: "en/article-" + path.basename(target) };
+      [pair.vi, pair.en].forEach((rel) => {
+        const file = safeFile(rel, ".html");
+        if (file && fs.existsSync(file)) fs.unlinkSync(file);
+      });
+      removeListCard("bai-viet.html", pair.vi);
+      removeListCard("en/articles.html", pair.en.replace(/^en\//, ""));
+      send(res, 200, { ok: true });
+      return;
+    }
+    const title = String(body.title || "").replace(/[<>]/g, "").trim();
+    const lead = String(body.lead || body.description || "").replace(/[<>]/g, "").trim();
+    const description = String(body.description || lead).replace(/[<>]/g, "").trim();
+    const slug = slugify(body.slug || title);
+    if (!title || !slug) {
+      send(res, 400, { error: "Cần tiêu đề bài." });
+      return;
+    }
+    const vi = "bai-viet/" + slug + ".html";
+    const en = "en/article-" + slug + ".html";
+    if (fs.existsSync(path.join(root, vi)) || fs.existsSync(path.join(root, en))) {
+      send(res, 400, { error: "Đường dẫn bài đã có." });
+      return;
+    }
+    const viMain = articleMain("vi", title, lead || title);
+    const enMain = articleMain("en", title, lead || title);
+    writeArticleFile(vi, "vi", title, description || lead || title, viMain);
+    writeArticleFile(en, "en", title, description || lead || title, enMain);
+    addListCard("bai-viet.html", vi, title, lead || title);
+    addListCard("en/articles.html", en.replace(/^en\//, ""), title, lead || title);
+    send(res, 200, { ok: true, path: vi, enPath: en });
     return;
   }
   if (url.pathname === "/api/page" && req.method === "POST") {
