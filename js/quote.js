@@ -63,7 +63,7 @@ form.addEventListener("submit", (event) => {
     <p>${withVat ? (en ? `Before VAT: ${money.format(q.vnd)} ₫` : `Chưa VAT: ${money.format(q.vnd)} ₫`) : (en ? "VAT 8% is not included" : "Chưa gồm VAT 8%")}</p>
     <p>${name}. ${detail}.</p>
     <p>${note}</p>
-    <p><a class="btn" href="tel:0941192193">${en ? "Call 0941 192 193" : "Gọi 0941 192 193"}</a></p>
+    <p><a class="btn" href="tel:0941192193">${en ? "Call 0941 192 193" : "Gọi 0941 192 193"}</a> <a class="btn light" href="tel:0768979766">${en ? "Call 0768 9797 66" : "Gọi 0768 9797 66"}</a></p>
   `;
 });
 })();

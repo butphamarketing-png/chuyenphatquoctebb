@@ -2,14 +2,1510 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "chuyenphatquoctebb.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "chuyenphatquoctebb.vercel.app"
+        }
+      ],
       "destination": "https://chuyenphatbbexpress.com/:path*",
       "permanent": true
     },
-    { "source": "/quan-tri", "destination": "/adminbp", "permanent": true },
-    { "source": "/quan-tri.html", "destination": "/adminbp", "permanent": true }
+    {
+      "source": "/quan-tri",
+      "destination": "/adminbp",
+      "permanent": true
+    },
+    {
+      "source": "/quan-tri.html",
+      "destination": "/adminbp",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/adminbp", "destination": "/adminbp.html" }
+    {
+      "source": "/adminbp",
+      "destination": "/adminbp.html"
+    },
+    {
+      "source": "/gui-hang",
+      "destination": "/gui-hang/quoc-te.html"
+    },
+    {
+      "source": "/gui-hang/",
+      "destination": "/gui-hang/quoc-te.html"
+    },
+    {
+      "source": "/gui-hang/quoc-te",
+      "destination": "/gui-hang/quoc-te.html"
+    },
+    {
+      "source": "/gui-hang/quoc-te/",
+      "destination": "/gui-hang/quoc-te.html"
+    },
+    {
+      "source": "/bai-viet/ban-tin-quy-dinh",
+      "destination": "/bai-viet/ban-tin-quy-dinh.html"
+    },
+    {
+      "source": "/bai-viet/ban-tin-quy-dinh/",
+      "destination": "/bai-viet/ban-tin-quy-dinh.html"
+    },
+    {
+      "source": "/bai-viet/cach-tinh-cuoc",
+      "destination": "/bai-viet/cach-tinh-cuoc.html"
+    },
+    {
+      "source": "/bai-viet/cach-tinh-cuoc/",
+      "destination": "/bai-viet/cach-tinh-cuoc.html"
+    },
+    {
+      "source": "/bai-viet/can-the-tich",
+      "destination": "/bai-viet/can-the-tich.html"
+    },
+    {
+      "source": "/bai-viet/can-the-tich/",
+      "destination": "/bai-viet/can-the-tich.html"
+    },
+    {
+      "source": "/bai-viet/dong-goi-hang",
+      "destination": "/bai-viet/dong-goi-hang.html"
+    },
+    {
+      "source": "/bai-viet/dong-goi-hang/",
+      "destination": "/bai-viet/dong-goi-hang.html"
+    },
+    {
+      "source": "/bai-viet/giay-to-gui-hang",
+      "destination": "/bai-viet/giay-to-gui-hang.html"
+    },
+    {
+      "source": "/bai-viet/giay-to-gui-hang/",
+      "destination": "/bai-viet/giay-to-gui-hang.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-co-dong-thue-khong",
+      "destination": "/bai-viet/gui-hang-co-dong-thue-khong.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-co-dong-thue-khong/",
+      "destination": "/bai-viet/gui-hang-co-dong-thue-khong.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-anh",
+      "destination": "/bai-viet/gui-hang-di-anh.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-anh/",
+      "destination": "/bai-viet/gui-hang-di-anh.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-ba-lan",
+      "destination": "/bai-viet/gui-hang-di-ba-lan.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-ba-lan/",
+      "destination": "/bai-viet/gui-hang-di-ba-lan.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-bi",
+      "destination": "/bai-viet/gui-hang-di-bi.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-bi/",
+      "destination": "/bai-viet/gui-hang-di-bi.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-campuchia",
+      "destination": "/bai-viet/gui-hang-di-campuchia.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-campuchia/",
+      "destination": "/bai-viet/gui-hang-di-campuchia.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-canada",
+      "destination": "/bai-viet/gui-hang-di-canada.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-canada/",
+      "destination": "/bai-viet/gui-hang-di-canada.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-dai-loan",
+      "destination": "/bai-viet/gui-hang-di-dai-loan.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-dai-loan/",
+      "destination": "/bai-viet/gui-hang-di-dai-loan.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-dan-mach",
+      "destination": "/bai-viet/gui-hang-di-dan-mach.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-dan-mach/",
+      "destination": "/bai-viet/gui-hang-di-dan-mach.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-duc",
+      "destination": "/bai-viet/gui-hang-di-duc.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-duc/",
+      "destination": "/bai-viet/gui-hang-di-duc.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-ha-lan",
+      "destination": "/bai-viet/gui-hang-di-ha-lan.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-ha-lan/",
+      "destination": "/bai-viet/gui-hang-di-ha-lan.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-han-quoc",
+      "destination": "/bai-viet/gui-hang-di-han-quoc.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-han-quoc/",
+      "destination": "/bai-viet/gui-hang-di-han-quoc.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-hong-kong",
+      "destination": "/bai-viet/gui-hang-di-hong-kong.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-hong-kong/",
+      "destination": "/bai-viet/gui-hang-di-hong-kong.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-lao",
+      "destination": "/bai-viet/gui-hang-di-lao.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-lao/",
+      "destination": "/bai-viet/gui-hang-di-lao.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-malaysia",
+      "destination": "/bai-viet/gui-hang-di-malaysia.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-malaysia/",
+      "destination": "/bai-viet/gui-hang-di-malaysia.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-my",
+      "destination": "/bai-viet/gui-hang-di-my.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-my/",
+      "destination": "/bai-viet/gui-hang-di-my.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-na-uy",
+      "destination": "/bai-viet/gui-hang-di-na-uy.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-na-uy/",
+      "destination": "/bai-viet/gui-hang-di-na-uy.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-new-zealand",
+      "destination": "/bai-viet/gui-hang-di-new-zealand.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-new-zealand/",
+      "destination": "/bai-viet/gui-hang-di-new-zealand.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-nga",
+      "destination": "/bai-viet/gui-hang-di-nga.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-nga/",
+      "destination": "/bai-viet/gui-hang-di-nga.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-nhat-ban",
+      "destination": "/bai-viet/gui-hang-di-nhat-ban.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-nhat-ban/",
+      "destination": "/bai-viet/gui-hang-di-nhat-ban.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-phan-lan",
+      "destination": "/bai-viet/gui-hang-di-phan-lan.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-phan-lan/",
+      "destination": "/bai-viet/gui-hang-di-phan-lan.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-phap",
+      "destination": "/bai-viet/gui-hang-di-phap.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-phap/",
+      "destination": "/bai-viet/gui-hang-di-phap.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-philippines",
+      "destination": "/bai-viet/gui-hang-di-philippines.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-philippines/",
+      "destination": "/bai-viet/gui-hang-di-philippines.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-sec",
+      "destination": "/bai-viet/gui-hang-di-sec.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-sec/",
+      "destination": "/bai-viet/gui-hang-di-sec.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-singapore",
+      "destination": "/bai-viet/gui-hang-di-singapore.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-singapore/",
+      "destination": "/bai-viet/gui-hang-di-singapore.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-thai-lan",
+      "destination": "/bai-viet/gui-hang-di-thai-lan.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-thai-lan/",
+      "destination": "/bai-viet/gui-hang-di-thai-lan.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-thuy-dien",
+      "destination": "/bai-viet/gui-hang-di-thuy-dien.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-thuy-dien/",
+      "destination": "/bai-viet/gui-hang-di-thuy-dien.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-thuy-si",
+      "destination": "/bai-viet/gui-hang-di-thuy-si.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-thuy-si/",
+      "destination": "/bai-viet/gui-hang-di-thuy-si.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-trung-quoc",
+      "destination": "/bai-viet/gui-hang-di-trung-quoc.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-trung-quoc/",
+      "destination": "/bai-viet/gui-hang-di-trung-quoc.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-uae",
+      "destination": "/bai-viet/gui-hang-di-uae.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-uae/",
+      "destination": "/bai-viet/gui-hang-di-uae.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-uc",
+      "destination": "/bai-viet/gui-hang-di-uc.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-uc/",
+      "destination": "/bai-viet/gui-hang-di-uc.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-ukraine",
+      "destination": "/bai-viet/gui-hang-di-ukraine.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-di-ukraine/",
+      "destination": "/bai-viet/gui-hang-di-ukraine.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-duong-bien",
+      "destination": "/bai-viet/gui-hang-duong-bien.html"
+    },
+    {
+      "source": "/bai-viet/gui-hang-duong-bien/",
+      "destination": "/bai-viet/gui-hang-duong-bien.html"
+    },
+    {
+      "source": "/bai-viet/gui-pin-laptop",
+      "destination": "/bai-viet/gui-pin-laptop.html"
+    },
+    {
+      "source": "/bai-viet/gui-pin-laptop/",
+      "destination": "/bai-viet/gui-pin-laptop.html"
+    },
+    {
+      "source": "/bai-viet/gui-qua-va-hanh-ly-du-hoc",
+      "destination": "/bai-viet/gui-qua-va-hanh-ly-du-hoc.html"
+    },
+    {
+      "source": "/bai-viet/gui-qua-va-hanh-ly-du-hoc/",
+      "destination": "/bai-viet/gui-qua-va-hanh-ly-du-hoc.html"
+    },
+    {
+      "source": "/bai-viet/khai-gia-tri-hang",
+      "destination": "/bai-viet/khai-gia-tri-hang.html"
+    },
+    {
+      "source": "/bai-viet/khai-gia-tri-hang/",
+      "destination": "/bai-viet/khai-gia-tri-hang.html"
+    },
+    {
+      "source": "/bai-viet/sau-tuyen-pho-bien",
+      "destination": "/bai-viet/sau-tuyen-pho-bien.html"
+    },
+    {
+      "source": "/bai-viet/sau-tuyen-pho-bien/",
+      "destination": "/bai-viet/sau-tuyen-pho-bien.html"
+    },
+    {
+      "source": "/bai-viet/tra-cuu-van-don",
+      "destination": "/bai-viet/tra-cuu-van-don.html"
+    },
+    {
+      "source": "/bai-viet/tra-cuu-van-don/",
+      "destination": "/bai-viet/tra-cuu-van-don.html"
+    },
+    {
+      "source": "/bai-viet",
+      "destination": "/bai-viet.html"
+    },
+    {
+      "source": "/bai-viet/",
+      "destination": "/bai-viet.html"
+    },
+    {
+      "source": "/bao-gia",
+      "destination": "/bao-gia.html"
+    },
+    {
+      "source": "/bao-gia/",
+      "destination": "/bao-gia.html"
+    },
+    {
+      "source": "/bao-mat",
+      "destination": "/bao-mat.html"
+    },
+    {
+      "source": "/bao-mat/",
+      "destination": "/bao-mat.html"
+    },
+    {
+      "source": "/boi-thuong",
+      "destination": "/boi-thuong.html"
+    },
+    {
+      "source": "/boi-thuong/",
+      "destination": "/boi-thuong.html"
+    },
+    {
+      "source": "/cong-cu",
+      "destination": "/cong-cu.html"
+    },
+    {
+      "source": "/cong-cu/",
+      "destination": "/cong-cu.html"
+    },
+    {
+      "source": "/dich-vu",
+      "destination": "/dich-vu.html"
+    },
+    {
+      "source": "/dich-vu/",
+      "destination": "/dich-vu.html"
+    },
+    {
+      "source": "/dieu-khoan",
+      "destination": "/dieu-khoan.html"
+    },
+    {
+      "source": "/dieu-khoan/",
+      "destination": "/dieu-khoan.html"
+    },
+    {
+      "source": "/en/about",
+      "destination": "/en/about.html"
+    },
+    {
+      "source": "/en/about/",
+      "destination": "/en/about.html"
+    },
+    {
+      "source": "/en/article-australia",
+      "destination": "/en/article-australia.html"
+    },
+    {
+      "source": "/en/article-australia/",
+      "destination": "/en/article-australia.html"
+    },
+    {
+      "source": "/en/article-batteries",
+      "destination": "/en/article-batteries.html"
+    },
+    {
+      "source": "/en/article-batteries/",
+      "destination": "/en/article-batteries.html"
+    },
+    {
+      "source": "/en/article-belgium",
+      "destination": "/en/article-belgium.html"
+    },
+    {
+      "source": "/en/article-belgium/",
+      "destination": "/en/article-belgium.html"
+    },
+    {
+      "source": "/en/article-cambodia",
+      "destination": "/en/article-cambodia.html"
+    },
+    {
+      "source": "/en/article-cambodia/",
+      "destination": "/en/article-cambodia.html"
+    },
+    {
+      "source": "/en/article-canada",
+      "destination": "/en/article-canada.html"
+    },
+    {
+      "source": "/en/article-canada/",
+      "destination": "/en/article-canada.html"
+    },
+    {
+      "source": "/en/article-cbm",
+      "destination": "/en/article-cbm.html"
+    },
+    {
+      "source": "/en/article-cbm/",
+      "destination": "/en/article-cbm.html"
+    },
+    {
+      "source": "/en/article-china",
+      "destination": "/en/article-china.html"
+    },
+    {
+      "source": "/en/article-china/",
+      "destination": "/en/article-china.html"
+    },
+    {
+      "source": "/en/article-czechia",
+      "destination": "/en/article-czechia.html"
+    },
+    {
+      "source": "/en/article-czechia/",
+      "destination": "/en/article-czechia.html"
+    },
+    {
+      "source": "/en/article-denmark",
+      "destination": "/en/article-denmark.html"
+    },
+    {
+      "source": "/en/article-denmark/",
+      "destination": "/en/article-denmark.html"
+    },
+    {
+      "source": "/en/article-duty",
+      "destination": "/en/article-duty.html"
+    },
+    {
+      "source": "/en/article-duty/",
+      "destination": "/en/article-duty.html"
+    },
+    {
+      "source": "/en/article-finland",
+      "destination": "/en/article-finland.html"
+    },
+    {
+      "source": "/en/article-finland/",
+      "destination": "/en/article-finland.html"
+    },
+    {
+      "source": "/en/article-france",
+      "destination": "/en/article-france.html"
+    },
+    {
+      "source": "/en/article-france/",
+      "destination": "/en/article-france.html"
+    },
+    {
+      "source": "/en/article-germany",
+      "destination": "/en/article-germany.html"
+    },
+    {
+      "source": "/en/article-germany/",
+      "destination": "/en/article-germany.html"
+    },
+    {
+      "source": "/en/article-gifts",
+      "destination": "/en/article-gifts.html"
+    },
+    {
+      "source": "/en/article-gifts/",
+      "destination": "/en/article-gifts.html"
+    },
+    {
+      "source": "/en/article-hong-kong",
+      "destination": "/en/article-hong-kong.html"
+    },
+    {
+      "source": "/en/article-hong-kong/",
+      "destination": "/en/article-hong-kong.html"
+    },
+    {
+      "source": "/en/article-japan",
+      "destination": "/en/article-japan.html"
+    },
+    {
+      "source": "/en/article-japan/",
+      "destination": "/en/article-japan.html"
+    },
+    {
+      "source": "/en/article-korea",
+      "destination": "/en/article-korea.html"
+    },
+    {
+      "source": "/en/article-korea/",
+      "destination": "/en/article-korea.html"
+    },
+    {
+      "source": "/en/article-laos",
+      "destination": "/en/article-laos.html"
+    },
+    {
+      "source": "/en/article-laos/",
+      "destination": "/en/article-laos.html"
+    },
+    {
+      "source": "/en/article-malaysia",
+      "destination": "/en/article-malaysia.html"
+    },
+    {
+      "source": "/en/article-malaysia/",
+      "destination": "/en/article-malaysia.html"
+    },
+    {
+      "source": "/en/article-netherlands",
+      "destination": "/en/article-netherlands.html"
+    },
+    {
+      "source": "/en/article-netherlands/",
+      "destination": "/en/article-netherlands.html"
+    },
+    {
+      "source": "/en/article-new-zealand",
+      "destination": "/en/article-new-zealand.html"
+    },
+    {
+      "source": "/en/article-new-zealand/",
+      "destination": "/en/article-new-zealand.html"
+    },
+    {
+      "source": "/en/article-norway",
+      "destination": "/en/article-norway.html"
+    },
+    {
+      "source": "/en/article-norway/",
+      "destination": "/en/article-norway.html"
+    },
+    {
+      "source": "/en/article-packing",
+      "destination": "/en/article-packing.html"
+    },
+    {
+      "source": "/en/article-packing/",
+      "destination": "/en/article-packing.html"
+    },
+    {
+      "source": "/en/article-papers",
+      "destination": "/en/article-papers.html"
+    },
+    {
+      "source": "/en/article-papers/",
+      "destination": "/en/article-papers.html"
+    },
+    {
+      "source": "/en/article-philippines",
+      "destination": "/en/article-philippines.html"
+    },
+    {
+      "source": "/en/article-philippines/",
+      "destination": "/en/article-philippines.html"
+    },
+    {
+      "source": "/en/article-poland",
+      "destination": "/en/article-poland.html"
+    },
+    {
+      "source": "/en/article-poland/",
+      "destination": "/en/article-poland.html"
+    },
+    {
+      "source": "/en/article-rates",
+      "destination": "/en/article-rates.html"
+    },
+    {
+      "source": "/en/article-rates/",
+      "destination": "/en/article-rates.html"
+    },
+    {
+      "source": "/en/article-routes",
+      "destination": "/en/article-routes.html"
+    },
+    {
+      "source": "/en/article-routes/",
+      "destination": "/en/article-routes.html"
+    },
+    {
+      "source": "/en/article-rules",
+      "destination": "/en/article-rules.html"
+    },
+    {
+      "source": "/en/article-rules/",
+      "destination": "/en/article-rules.html"
+    },
+    {
+      "source": "/en/article-russia",
+      "destination": "/en/article-russia.html"
+    },
+    {
+      "source": "/en/article-russia/",
+      "destination": "/en/article-russia.html"
+    },
+    {
+      "source": "/en/article-sea",
+      "destination": "/en/article-sea.html"
+    },
+    {
+      "source": "/en/article-sea/",
+      "destination": "/en/article-sea.html"
+    },
+    {
+      "source": "/en/article-singapore",
+      "destination": "/en/article-singapore.html"
+    },
+    {
+      "source": "/en/article-singapore/",
+      "destination": "/en/article-singapore.html"
+    },
+    {
+      "source": "/en/article-sweden",
+      "destination": "/en/article-sweden.html"
+    },
+    {
+      "source": "/en/article-sweden/",
+      "destination": "/en/article-sweden.html"
+    },
+    {
+      "source": "/en/article-switzerland",
+      "destination": "/en/article-switzerland.html"
+    },
+    {
+      "source": "/en/article-switzerland/",
+      "destination": "/en/article-switzerland.html"
+    },
+    {
+      "source": "/en/article-taiwan",
+      "destination": "/en/article-taiwan.html"
+    },
+    {
+      "source": "/en/article-taiwan/",
+      "destination": "/en/article-taiwan.html"
+    },
+    {
+      "source": "/en/article-thailand",
+      "destination": "/en/article-thailand.html"
+    },
+    {
+      "source": "/en/article-thailand/",
+      "destination": "/en/article-thailand.html"
+    },
+    {
+      "source": "/en/article-tracking",
+      "destination": "/en/article-tracking.html"
+    },
+    {
+      "source": "/en/article-tracking/",
+      "destination": "/en/article-tracking.html"
+    },
+    {
+      "source": "/en/article-uae",
+      "destination": "/en/article-uae.html"
+    },
+    {
+      "source": "/en/article-uae/",
+      "destination": "/en/article-uae.html"
+    },
+    {
+      "source": "/en/article-uk",
+      "destination": "/en/article-uk.html"
+    },
+    {
+      "source": "/en/article-uk/",
+      "destination": "/en/article-uk.html"
+    },
+    {
+      "source": "/en/article-ukraine",
+      "destination": "/en/article-ukraine.html"
+    },
+    {
+      "source": "/en/article-ukraine/",
+      "destination": "/en/article-ukraine.html"
+    },
+    {
+      "source": "/en/article-us",
+      "destination": "/en/article-us.html"
+    },
+    {
+      "source": "/en/article-us/",
+      "destination": "/en/article-us.html"
+    },
+    {
+      "source": "/en/article-value",
+      "destination": "/en/article-value.html"
+    },
+    {
+      "source": "/en/article-value/",
+      "destination": "/en/article-value.html"
+    },
+    {
+      "source": "/en/articles",
+      "destination": "/en/articles.html"
+    },
+    {
+      "source": "/en/articles/",
+      "destination": "/en/articles.html"
+    },
+    {
+      "source": "/en/australia",
+      "destination": "/en/australia.html"
+    },
+    {
+      "source": "/en/australia/",
+      "destination": "/en/australia.html"
+    },
+    {
+      "source": "/en/belgium",
+      "destination": "/en/belgium.html"
+    },
+    {
+      "source": "/en/belgium/",
+      "destination": "/en/belgium.html"
+    },
+    {
+      "source": "/en/cambodia",
+      "destination": "/en/cambodia.html"
+    },
+    {
+      "source": "/en/cambodia/",
+      "destination": "/en/cambodia.html"
+    },
+    {
+      "source": "/en/canada",
+      "destination": "/en/canada.html"
+    },
+    {
+      "source": "/en/canada/",
+      "destination": "/en/canada.html"
+    },
+    {
+      "source": "/en/china",
+      "destination": "/en/china.html"
+    },
+    {
+      "source": "/en/china/",
+      "destination": "/en/china.html"
+    },
+    {
+      "source": "/en/claims",
+      "destination": "/en/claims.html"
+    },
+    {
+      "source": "/en/claims/",
+      "destination": "/en/claims.html"
+    },
+    {
+      "source": "/en/complaints",
+      "destination": "/en/complaints.html"
+    },
+    {
+      "source": "/en/complaints/",
+      "destination": "/en/complaints.html"
+    },
+    {
+      "source": "/en/contact",
+      "destination": "/en/contact.html"
+    },
+    {
+      "source": "/en/contact/",
+      "destination": "/en/contact.html"
+    },
+    {
+      "source": "/en/countries",
+      "destination": "/en/countries.html"
+    },
+    {
+      "source": "/en/countries/",
+      "destination": "/en/countries.html"
+    },
+    {
+      "source": "/en/czechia",
+      "destination": "/en/czechia.html"
+    },
+    {
+      "source": "/en/czechia/",
+      "destination": "/en/czechia.html"
+    },
+    {
+      "source": "/en/denmark",
+      "destination": "/en/denmark.html"
+    },
+    {
+      "source": "/en/denmark/",
+      "destination": "/en/denmark.html"
+    },
+    {
+      "source": "/en/dhl",
+      "destination": "/en/dhl.html"
+    },
+    {
+      "source": "/en/dhl/",
+      "destination": "/en/dhl.html"
+    },
+    {
+      "source": "/en/fedex",
+      "destination": "/en/fedex.html"
+    },
+    {
+      "source": "/en/fedex/",
+      "destination": "/en/fedex.html"
+    },
+    {
+      "source": "/en/finland",
+      "destination": "/en/finland.html"
+    },
+    {
+      "source": "/en/finland/",
+      "destination": "/en/finland.html"
+    },
+    {
+      "source": "/en/france",
+      "destination": "/en/france.html"
+    },
+    {
+      "source": "/en/france/",
+      "destination": "/en/france.html"
+    },
+    {
+      "source": "/en/germany",
+      "destination": "/en/germany.html"
+    },
+    {
+      "source": "/en/germany/",
+      "destination": "/en/germany.html"
+    },
+    {
+      "source": "/en/hong-kong",
+      "destination": "/en/hong-kong.html"
+    },
+    {
+      "source": "/en/hong-kong/",
+      "destination": "/en/hong-kong.html"
+    },
+    {
+      "source": "/en/hs",
+      "destination": "/en/hs.html"
+    },
+    {
+      "source": "/en/hs/",
+      "destination": "/en/hs.html"
+    },
+    {
+      "source": "/en/japan",
+      "destination": "/en/japan.html"
+    },
+    {
+      "source": "/en/japan/",
+      "destination": "/en/japan.html"
+    },
+    {
+      "source": "/en/korea",
+      "destination": "/en/korea.html"
+    },
+    {
+      "source": "/en/korea/",
+      "destination": "/en/korea.html"
+    },
+    {
+      "source": "/en/laos",
+      "destination": "/en/laos.html"
+    },
+    {
+      "source": "/en/laos/",
+      "destination": "/en/laos.html"
+    },
+    {
+      "source": "/en/malaysia",
+      "destination": "/en/malaysia.html"
+    },
+    {
+      "source": "/en/malaysia/",
+      "destination": "/en/malaysia.html"
+    },
+    {
+      "source": "/en/netherlands",
+      "destination": "/en/netherlands.html"
+    },
+    {
+      "source": "/en/netherlands/",
+      "destination": "/en/netherlands.html"
+    },
+    {
+      "source": "/en/new-zealand",
+      "destination": "/en/new-zealand.html"
+    },
+    {
+      "source": "/en/new-zealand/",
+      "destination": "/en/new-zealand.html"
+    },
+    {
+      "source": "/en/norway",
+      "destination": "/en/norway.html"
+    },
+    {
+      "source": "/en/norway/",
+      "destination": "/en/norway.html"
+    },
+    {
+      "source": "/en/philippines",
+      "destination": "/en/philippines.html"
+    },
+    {
+      "source": "/en/philippines/",
+      "destination": "/en/philippines.html"
+    },
+    {
+      "source": "/en/poland",
+      "destination": "/en/poland.html"
+    },
+    {
+      "source": "/en/poland/",
+      "destination": "/en/poland.html"
+    },
+    {
+      "source": "/en/postal",
+      "destination": "/en/postal.html"
+    },
+    {
+      "source": "/en/postal/",
+      "destination": "/en/postal.html"
+    },
+    {
+      "source": "/en/privacy",
+      "destination": "/en/privacy.html"
+    },
+    {
+      "source": "/en/privacy/",
+      "destination": "/en/privacy.html"
+    },
+    {
+      "source": "/en/quote",
+      "destination": "/en/quote.html"
+    },
+    {
+      "source": "/en/quote/",
+      "destination": "/en/quote.html"
+    },
+    {
+      "source": "/en/restricted",
+      "destination": "/en/restricted.html"
+    },
+    {
+      "source": "/en/restricted/",
+      "destination": "/en/restricted.html"
+    },
+    {
+      "source": "/en/reviews",
+      "destination": "/en/reviews.html"
+    },
+    {
+      "source": "/en/reviews/",
+      "destination": "/en/reviews.html"
+    },
+    {
+      "source": "/en/russia",
+      "destination": "/en/russia.html"
+    },
+    {
+      "source": "/en/russia/",
+      "destination": "/en/russia.html"
+    },
+    {
+      "source": "/en/services",
+      "destination": "/en/services.html"
+    },
+    {
+      "source": "/en/services/",
+      "destination": "/en/services.html"
+    },
+    {
+      "source": "/en/singapore",
+      "destination": "/en/singapore.html"
+    },
+    {
+      "source": "/en/singapore/",
+      "destination": "/en/singapore.html"
+    },
+    {
+      "source": "/en/sweden",
+      "destination": "/en/sweden.html"
+    },
+    {
+      "source": "/en/sweden/",
+      "destination": "/en/sweden.html"
+    },
+    {
+      "source": "/en/switzerland",
+      "destination": "/en/switzerland.html"
+    },
+    {
+      "source": "/en/switzerland/",
+      "destination": "/en/switzerland.html"
+    },
+    {
+      "source": "/en/taiwan",
+      "destination": "/en/taiwan.html"
+    },
+    {
+      "source": "/en/taiwan/",
+      "destination": "/en/taiwan.html"
+    },
+    {
+      "source": "/en/terms",
+      "destination": "/en/terms.html"
+    },
+    {
+      "source": "/en/terms/",
+      "destination": "/en/terms.html"
+    },
+    {
+      "source": "/en/thailand",
+      "destination": "/en/thailand.html"
+    },
+    {
+      "source": "/en/thailand/",
+      "destination": "/en/thailand.html"
+    },
+    {
+      "source": "/en/tools",
+      "destination": "/en/tools.html"
+    },
+    {
+      "source": "/en/tools/",
+      "destination": "/en/tools.html"
+    },
+    {
+      "source": "/en/tracking",
+      "destination": "/en/tracking.html"
+    },
+    {
+      "source": "/en/tracking/",
+      "destination": "/en/tracking.html"
+    },
+    {
+      "source": "/en/uae",
+      "destination": "/en/uae.html"
+    },
+    {
+      "source": "/en/uae/",
+      "destination": "/en/uae.html"
+    },
+    {
+      "source": "/en/uk",
+      "destination": "/en/uk.html"
+    },
+    {
+      "source": "/en/uk/",
+      "destination": "/en/uk.html"
+    },
+    {
+      "source": "/en/ukraine",
+      "destination": "/en/ukraine.html"
+    },
+    {
+      "source": "/en/ukraine/",
+      "destination": "/en/ukraine.html"
+    },
+    {
+      "source": "/en/ups",
+      "destination": "/en/ups.html"
+    },
+    {
+      "source": "/en/ups/",
+      "destination": "/en/ups.html"
+    },
+    {
+      "source": "/en/us",
+      "destination": "/en/us.html"
+    },
+    {
+      "source": "/en/us/",
+      "destination": "/en/us.html"
+    },
+    {
+      "source": "/gioi-thieu",
+      "destination": "/gioi-thieu.html"
+    },
+    {
+      "source": "/gioi-thieu/",
+      "destination": "/gioi-thieu.html"
+    },
+    {
+      "source": "/gui-hang/quoc-te",
+      "destination": "/gui-hang/quoc-te.html"
+    },
+    {
+      "source": "/gui-hang/quoc-te/",
+      "destination": "/gui-hang/quoc-te.html"
+    },
+    {
+      "source": "/gui-hang-di-anh",
+      "destination": "/gui-hang-di-anh.html"
+    },
+    {
+      "source": "/gui-hang-di-anh/",
+      "destination": "/gui-hang-di-anh.html"
+    },
+    {
+      "source": "/gui-hang-di-ba-lan",
+      "destination": "/gui-hang-di-ba-lan.html"
+    },
+    {
+      "source": "/gui-hang-di-ba-lan/",
+      "destination": "/gui-hang-di-ba-lan.html"
+    },
+    {
+      "source": "/gui-hang-di-bi",
+      "destination": "/gui-hang-di-bi.html"
+    },
+    {
+      "source": "/gui-hang-di-bi/",
+      "destination": "/gui-hang-di-bi.html"
+    },
+    {
+      "source": "/gui-hang-di-campuchia",
+      "destination": "/gui-hang-di-campuchia.html"
+    },
+    {
+      "source": "/gui-hang-di-campuchia/",
+      "destination": "/gui-hang-di-campuchia.html"
+    },
+    {
+      "source": "/gui-hang-di-canada",
+      "destination": "/gui-hang-di-canada.html"
+    },
+    {
+      "source": "/gui-hang-di-canada/",
+      "destination": "/gui-hang-di-canada.html"
+    },
+    {
+      "source": "/gui-hang-di-dai-loan",
+      "destination": "/gui-hang-di-dai-loan.html"
+    },
+    {
+      "source": "/gui-hang-di-dai-loan/",
+      "destination": "/gui-hang-di-dai-loan.html"
+    },
+    {
+      "source": "/gui-hang-di-dan-mach",
+      "destination": "/gui-hang-di-dan-mach.html"
+    },
+    {
+      "source": "/gui-hang-di-dan-mach/",
+      "destination": "/gui-hang-di-dan-mach.html"
+    },
+    {
+      "source": "/gui-hang-di-duc",
+      "destination": "/gui-hang-di-duc.html"
+    },
+    {
+      "source": "/gui-hang-di-duc/",
+      "destination": "/gui-hang-di-duc.html"
+    },
+    {
+      "source": "/gui-hang-di-ha-lan",
+      "destination": "/gui-hang-di-ha-lan.html"
+    },
+    {
+      "source": "/gui-hang-di-ha-lan/",
+      "destination": "/gui-hang-di-ha-lan.html"
+    },
+    {
+      "source": "/gui-hang-di-han-quoc",
+      "destination": "/gui-hang-di-han-quoc.html"
+    },
+    {
+      "source": "/gui-hang-di-han-quoc/",
+      "destination": "/gui-hang-di-han-quoc.html"
+    },
+    {
+      "source": "/gui-hang-di-hong-kong",
+      "destination": "/gui-hang-di-hong-kong.html"
+    },
+    {
+      "source": "/gui-hang-di-hong-kong/",
+      "destination": "/gui-hang-di-hong-kong.html"
+    },
+    {
+      "source": "/gui-hang-di-lao",
+      "destination": "/gui-hang-di-lao.html"
+    },
+    {
+      "source": "/gui-hang-di-lao/",
+      "destination": "/gui-hang-di-lao.html"
+    },
+    {
+      "source": "/gui-hang-di-malaysia",
+      "destination": "/gui-hang-di-malaysia.html"
+    },
+    {
+      "source": "/gui-hang-di-malaysia/",
+      "destination": "/gui-hang-di-malaysia.html"
+    },
+    {
+      "source": "/gui-hang-di-my",
+      "destination": "/gui-hang-di-my.html"
+    },
+    {
+      "source": "/gui-hang-di-my/",
+      "destination": "/gui-hang-di-my.html"
+    },
+    {
+      "source": "/gui-hang-di-na-uy",
+      "destination": "/gui-hang-di-na-uy.html"
+    },
+    {
+      "source": "/gui-hang-di-na-uy/",
+      "destination": "/gui-hang-di-na-uy.html"
+    },
+    {
+      "source": "/gui-hang-di-new-zealand",
+      "destination": "/gui-hang-di-new-zealand.html"
+    },
+    {
+      "source": "/gui-hang-di-new-zealand/",
+      "destination": "/gui-hang-di-new-zealand.html"
+    },
+    {
+      "source": "/gui-hang-di-nga",
+      "destination": "/gui-hang-di-nga.html"
+    },
+    {
+      "source": "/gui-hang-di-nga/",
+      "destination": "/gui-hang-di-nga.html"
+    },
+    {
+      "source": "/gui-hang-di-nhat-ban",
+      "destination": "/gui-hang-di-nhat-ban.html"
+    },
+    {
+      "source": "/gui-hang-di-nhat-ban/",
+      "destination": "/gui-hang-di-nhat-ban.html"
+    },
+    {
+      "source": "/gui-hang-di-phan-lan",
+      "destination": "/gui-hang-di-phan-lan.html"
+    },
+    {
+      "source": "/gui-hang-di-phan-lan/",
+      "destination": "/gui-hang-di-phan-lan.html"
+    },
+    {
+      "source": "/gui-hang-di-phap",
+      "destination": "/gui-hang-di-phap.html"
+    },
+    {
+      "source": "/gui-hang-di-phap/",
+      "destination": "/gui-hang-di-phap.html"
+    },
+    {
+      "source": "/gui-hang-di-philippines",
+      "destination": "/gui-hang-di-philippines.html"
+    },
+    {
+      "source": "/gui-hang-di-philippines/",
+      "destination": "/gui-hang-di-philippines.html"
+    },
+    {
+      "source": "/gui-hang-di-sec",
+      "destination": "/gui-hang-di-sec.html"
+    },
+    {
+      "source": "/gui-hang-di-sec/",
+      "destination": "/gui-hang-di-sec.html"
+    },
+    {
+      "source": "/gui-hang-di-singapore",
+      "destination": "/gui-hang-di-singapore.html"
+    },
+    {
+      "source": "/gui-hang-di-singapore/",
+      "destination": "/gui-hang-di-singapore.html"
+    },
+    {
+      "source": "/gui-hang-di-thai-lan",
+      "destination": "/gui-hang-di-thai-lan.html"
+    },
+    {
+      "source": "/gui-hang-di-thai-lan/",
+      "destination": "/gui-hang-di-thai-lan.html"
+    },
+    {
+      "source": "/gui-hang-di-thuy-dien",
+      "destination": "/gui-hang-di-thuy-dien.html"
+    },
+    {
+      "source": "/gui-hang-di-thuy-dien/",
+      "destination": "/gui-hang-di-thuy-dien.html"
+    },
+    {
+      "source": "/gui-hang-di-thuy-si",
+      "destination": "/gui-hang-di-thuy-si.html"
+    },
+    {
+      "source": "/gui-hang-di-thuy-si/",
+      "destination": "/gui-hang-di-thuy-si.html"
+    },
+    {
+      "source": "/gui-hang-di-trung-quoc",
+      "destination": "/gui-hang-di-trung-quoc.html"
+    },
+    {
+      "source": "/gui-hang-di-trung-quoc/",
+      "destination": "/gui-hang-di-trung-quoc.html"
+    },
+    {
+      "source": "/gui-hang-di-uae",
+      "destination": "/gui-hang-di-uae.html"
+    },
+    {
+      "source": "/gui-hang-di-uae/",
+      "destination": "/gui-hang-di-uae.html"
+    },
+    {
+      "source": "/gui-hang-di-uc",
+      "destination": "/gui-hang-di-uc.html"
+    },
+    {
+      "source": "/gui-hang-di-uc/",
+      "destination": "/gui-hang-di-uc.html"
+    },
+    {
+      "source": "/gui-hang-di-ukraine",
+      "destination": "/gui-hang-di-ukraine.html"
+    },
+    {
+      "source": "/gui-hang-di-ukraine/",
+      "destination": "/gui-hang-di-ukraine.html"
+    },
+    {
+      "source": "/hang-cam",
+      "destination": "/hang-cam.html"
+    },
+    {
+      "source": "/hang-cam/",
+      "destination": "/hang-cam.html"
+    },
+    {
+      "source": "/hang-dhl",
+      "destination": "/hang-dhl.html"
+    },
+    {
+      "source": "/hang-dhl/",
+      "destination": "/hang-dhl.html"
+    },
+    {
+      "source": "/hang-fedex",
+      "destination": "/hang-fedex.html"
+    },
+    {
+      "source": "/hang-fedex/",
+      "destination": "/hang-fedex.html"
+    },
+    {
+      "source": "/hang-ups",
+      "destination": "/hang-ups.html"
+    },
+    {
+      "source": "/hang-ups/",
+      "destination": "/hang-ups.html"
+    },
+    {
+      "source": "/hs-code",
+      "destination": "/hs-code.html"
+    },
+    {
+      "source": "/hs-code/",
+      "destination": "/hs-code.html"
+    },
+    {
+      "source": "/khieu-nai",
+      "destination": "/khieu-nai.html"
+    },
+    {
+      "source": "/khieu-nai/",
+      "destination": "/khieu-nai.html"
+    },
+    {
+      "source": "/lien-he",
+      "destination": "/lien-he.html"
+    },
+    {
+      "source": "/lien-he/",
+      "destination": "/lien-he.html"
+    },
+    {
+      "source": "/ma-buu-chinh",
+      "destination": "/ma-buu-chinh.html"
+    },
+    {
+      "source": "/ma-buu-chinh/",
+      "destination": "/ma-buu-chinh.html"
+    },
+    {
+      "source": "/phan-hoi",
+      "destination": "/phan-hoi.html"
+    },
+    {
+      "source": "/phan-hoi/",
+      "destination": "/phan-hoi.html"
+    },
+    {
+      "source": "/quoc-gia",
+      "destination": "/quoc-gia.html"
+    },
+    {
+      "source": "/quoc-gia/",
+      "destination": "/quoc-gia.html"
+    },
+    {
+      "source": "/tra-cuu",
+      "destination": "/tra-cuu.html"
+    },
+    {
+      "source": "/tra-cuu/",
+      "destination": "/tra-cuu.html"
+    }
   ]
 }

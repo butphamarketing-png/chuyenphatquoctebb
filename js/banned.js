@@ -44,7 +44,7 @@
       return !query || fold(row.name + " " + row.en + " " + row.keys).indexOf(query) !== -1;
     });
     var empty = en
-      ? "Not in this list. Call 0941 192 193 before you ship it."
+      ? "Not in this list. Call 0941 192 193 or 0768 9797 66 before you ship it."
       : "Không thấy mặt hàng này. Liên hệ 0941 192 193 hoặc 0768 9797 66 trước khi gửi.";
     body.innerHTML = hits.map(function (row) {
       return "<tr><th scope=\"row\">" + (en ? row.en : row.name) + "</th>" + cols.map(function (col) {

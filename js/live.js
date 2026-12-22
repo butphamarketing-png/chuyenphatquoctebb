@@ -1,4 +1,47 @@
 (function () {
+  if (/adminbp|quan-tri/i.test(location.pathname)) return;
+  function storeId(key, store) {
+    try {
+      var value = store.getItem(key);
+      if (value) return value;
+      value = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      store.setItem(key, value);
+      return value;
+    } catch (error) {
+      return "";
+    }
+  }
+  var path = location.pathname.replace(/^\/+/, "") || "index.html";
+  if (!/\.html$/i.test(path) && path.indexOf(".") < 0) path = path.replace(/\/$/, "") || "index.html";
+  var payload = {
+    path: path.slice(0, 300),
+    referrer: String(document.referrer || "").slice(0, 500),
+    visitor_id: storeId("bb-vid", localStorage),
+    session_id: storeId("bb-sid", sessionStorage),
+    ua: String(navigator.userAgent || "").slice(0, 300)
+  };
+  function saveDirect() {
+    var cfg = window.BB_SUPABASE || {};
+    if (!cfg.url || !cfg.key || !window.supabase) return;
+    window.supabase.createClient(cfg.url, cfg.key).from("page_views").insert({
+      path: payload.path,
+      referrer: payload.referrer,
+      visitor_id: payload.visitor_id,
+      session_id: payload.session_id,
+      ua: payload.ua
+    });
+  }
+  fetch("/api/visit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    keepalive: true
+  }).then(function (response) {
+    if (!response.ok) saveDirect();
+  }).catch(saveDirect);
+})();
+
+(function () {
   window.BB_loadJson = async function (id) {
     try {
       var cfg = window.BB_SUPABASE || {};
@@ -229,5 +272,9 @@
       } catch (error) { /* giữ menu trong file */ }
     }
     applyHome(rows);
+    if (location.hash) {
+      var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    }
   });
 })();

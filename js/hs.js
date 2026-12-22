@@ -100,8 +100,8 @@
     });
     if (!chapHits.length && !goodHits.length) {
       out.innerHTML = document.documentElement.lang === "en"
-        ? "<p class=\"warn\">No matching code. Do not guess a nearby code. Call 0941 192 193.</p>"
-        : "<p class=\"warn\">Không thấy mã khớp. Đừng lấy một mã gần giống. Gọi 0941 192 193 để đối chiếu tên hàng.</p>";
+        ? "<p class=\"warn\">No matching code. Do not guess a nearby code. Call 0941 192 193 or 0768 9797 66.</p>"
+        : "<p class=\"warn\">Không thấy mã khớp. Đừng lấy một mã gần giống. Gọi 0941 192 193 hoặc 0768 9797 66 để đối chiếu tên hàng.</p>";
       return;
     }
     var html = "";

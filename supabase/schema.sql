@@ -50,12 +50,33 @@ create policy "read leads" on leads for select to authenticated using (true);
 drop policy if exists "delete leads" on leads;
 create policy "delete leads" on leads for delete to authenticated using (true);
 
+create table if not exists page_views (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  path text not null,
+  referrer text,
+  visitor_id text,
+  session_id text,
+  ip text,
+  ua text
+);
+
+alter table page_views enable row level security;
+
+drop policy if exists "send view" on page_views;
+create policy "send view" on page_views for insert to anon, authenticated with check (true);
+
+drop policy if exists "read views" on page_views;
+create policy "read views" on page_views for select to authenticated using (true);
+
 grant select on public.pages to anon, authenticated;
 grant insert, update, delete on public.pages to authenticated;
 grant select on public.site_settings to anon, authenticated;
 grant insert, update, delete on public.site_settings to authenticated;
 grant insert on public.leads to anon, authenticated;
 grant select, delete on public.leads to authenticated;
+grant insert on public.page_views to anon, authenticated;
+grant select on public.page_views to authenticated;
 
 alter table public.leads add column if not exists need text;
 

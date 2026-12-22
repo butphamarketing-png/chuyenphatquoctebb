@@ -32,6 +32,20 @@ function ensureAdmin() {
   console.log("admin password " + password);
 }
 
+function visitsFile() {
+  return path.join(dataDir, "visits.json");
+}
+
+function clientIp(req) {
+  const forwarded = req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "";
+  const first = String(forwarded).split(",")[0].trim();
+  return first || (req.socket && req.socket.remoteAddress) || "";
+}
+
+function clip(value, max) {
+  return String(value || "").trim().slice(0, max);
+}
+
 function readJson(file, fallback) {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
@@ -146,6 +160,16 @@ const server = http.createServer(async (req, res) => {
     res.end();
     return;
   }
+  if (url.pathname === "/gui-hang" || url.pathname === "/gui-hang/" || url.pathname === "/gui-hang/quoc-te" || url.pathname === "/gui-hang/quoc-te/") {
+    fs.readFile(path.join(root, "gui-hang", "quoc-te.html"), (err, data) => {
+      if (err) {
+        send(res, 404, "Not found", "text/plain; charset=utf-8");
+        return;
+      }
+      send(res, 200, data, types[".html"]);
+    });
+    return;
+  }
   if (url.pathname === "/adminbp" || url.pathname === "/adminbp/") {
     fs.readFile(path.join(root, "adminbp.html"), (err, data) => {
       if (err) {
@@ -157,7 +181,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   const rel = decodeURIComponent(url.pathname);
-  const name = rel.endsWith("/") ? `${rel}index.html` : rel;
+  let name = rel.endsWith("/") ? `${rel}index.html` : rel;
+  if (!path.extname(name)) {
+    const htmlName = `${name}.html`;
+    const htmlFile = safeFile(htmlName.slice(1));
+    if (htmlFile && fs.existsSync(htmlFile)) name = htmlName;
+  }
   const file = safeFile(name.slice(1));
   if (!file) {
     send(res, 403, "Forbidden", "text/plain; charset=utf-8");
@@ -189,6 +218,38 @@ async function api(req, res, url) {
     const token = crypto.randomBytes(24).toString("hex");
     sessions.add(token);
     send(res, 200, { token, email: expectedEmail });
+    return;
+  }
+  if (url.pathname === "/api/visits" && req.method === "GET") {
+    if (!authed(req)) {
+      send(res, 401, { error: "Chưa đăng nhập." });
+      return;
+    }
+    const since = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const visits = readJson(visitsFile(), []).filter((row) => Date.parse(row.created_at) >= since);
+    send(res, 200, { visits: visits.slice(-8000) });
+    return;
+  }
+  if (url.pathname === "/api/visit" && req.method === "POST") {
+    const body = await readBody(req);
+    const page = clip(body.path, 300);
+    if (!page || /adminbp|quan-tri/i.test(page)) {
+      send(res, 400, { error: "Bỏ qua." });
+      return;
+    }
+    const file = visitsFile();
+    const visits = readJson(file, []);
+    visits.push({
+      created_at: new Date().toISOString(),
+      path: page,
+      referrer: clip(body.referrer, 500),
+      visitor_id: clip(body.visitor_id, 80),
+      session_id: clip(body.session_id, 80),
+      ip: clip(clientIp(req), 80),
+      ua: clip(req.headers["user-agent"] || body.ua, 300)
+    });
+    fs.writeFileSync(file, JSON.stringify(visits.slice(-20000), null, 2));
+    send(res, 200, { ok: true });
     return;
   }
   if (url.pathname === "/api/leads" && req.method === "POST") {

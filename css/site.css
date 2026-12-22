@@ -13,7 +13,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 108px; }
 body {
   margin: 0;
   font-family: "Segoe UI", Arial, sans-serif;
@@ -702,6 +702,7 @@ footer.site h3::after {
   iframe { max-width: 100%; }
 }
 @media (max-width: 720px) {
+  main { padding-right: 58px; }
   .logo img { height: 52px; }
   .header-inner { min-height: 64px; gap: 8px; }
   .phone { display: none; }

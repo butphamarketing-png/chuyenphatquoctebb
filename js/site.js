@@ -42,7 +42,8 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
   else if (/\/ja(\/|$)/.test(path)) lang = "ja";
   else if (/\/zh-tw(\/|$)/.test(path)) lang = "zh-tw";
   var inArticles = /\/bai-viet\//.test(path);
-  var root = lang === "vi" ? (inArticles ? "../" : "") : "../";
+  var viNested = lang === "vi" && path.split("/").filter(Boolean).length > 1;
+  var root = lang === "vi" ? (viNested ? "../" : "") : "../";
   var actions = document.querySelector(".header-actions");
   if (actions && !actions.querySelector(".lang-select")) {
     var sel = document.createElement("select");
@@ -50,10 +51,12 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
     sel.setAttribute("aria-label", { vi: "Ngôn ngữ", en: "Language", ko: "언어", ja: "言語", "zh-tw": "語言" }[lang]);
     var file = path.split("/").filter(Boolean).pop() || "index.html";
     if (file === "en" || file === "ko" || file === "ja" || file === "zh-tw") file = "index.html";
+    if (file && !/\.html$/i.test(file)) file += ".html";
     var viToEn = {
       "index.html": "index.html",
       "gioi-thieu.html": "about.html",
       "dich-vu.html": "services.html",
+      "quoc-te.html": "services.html",
       "quoc-gia.html": "countries.html",
       "bai-viet.html": "articles.html",
       "bao-gia.html": "quote.html",
@@ -166,7 +169,7 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
       enHref = "../en/articles.html";
     } else if (lang === "vi") {
       viHref = file;
-      enHref = "en/" + (viToEn[file] || "index.html");
+      enHref = root + "en/" + (viToEn[file] || "index.html");
     }
     [
       ["vi", "VI", viHref],
