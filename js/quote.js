@@ -57,7 +57,7 @@ form.addEventListener("submit", (event) => {
     ? "Included: ESS, the weekly fuel surcharge and VAT 8%. Destination duty is separate."
     : "Đã gồm phụ phí ESS, phụ phí nhiên liệu hằng tuần và VAT 8%. Thuế nước nhận tính riêng.";
   result.innerHTML = `
-    <p class="tag">${en ? "Export tariff from 16 Mar 2026" : "Bảng cước xuất, hiệu lực 16/03/2026"} · Zone ${item.zone}</p>
+    <p class="tag">${en ? "Export tariff from 1 Dec 2026" : "Bảng cước xuất, hiệu lực 01/12/2026"} · Zone ${item.zone}</p>
     <div class="price">${money.format(q.vnd)} ₫</div>
     <p>${en ? "VAT 8% is included" : "Đã gồm VAT 8%"}</p>
     <p>${name}. ${detail}.</p>

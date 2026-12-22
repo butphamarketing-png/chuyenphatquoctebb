@@ -152,7 +152,9 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
     var enArticle = {};
     Object.keys(articleMap).forEach(function (key) { enArticle[articleMap[key]] = key; });
     var enToVi = {};
-    Object.keys(viToEn).forEach(function (key) { enToVi[viToEn[key]] = key; });
+    Object.keys(viToEn).forEach(function (key) {
+      if (!enToVi[viToEn[key]]) enToVi[viToEn[key]] = key;
+    });
     var viHref = root + "index.html";
     var enHref = root + "en/index.html";
     if (lang === "en" && enArticle[file]) {
