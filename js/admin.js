@@ -105,6 +105,10 @@
     if (saved.error) throw new Error(saved.error.message);
   }
 
+  function pageField(form, name) {
+    return form.querySelector(':scope > label.field [name="' + name + '"]') || form.querySelector('textarea[name="' + name + '"]');
+  }
+
   function readHtmlBits(html) {
     var title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "";
     var main = (html.match(/<main[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || "";
@@ -1306,12 +1310,12 @@
           };
         }
         if (type === "image") return { type: "image", src: node.querySelector("[name=src]").value.trim(), alt: node.querySelector("[name=alt]").value.trim() };
-        if (type === "card") return { type: "card", id: node.getAttribute("data-id") || "", title: node.querySelector("[name=title]").value.trim(), html: node.querySelector("[name=html]").innerHTML };
+        if (type === "card") return { type: "card", id: node.getAttribute("data-id") || "", title: node.querySelector("[name=card-title]").value.trim(), html: node.querySelector("[name=html]").innerHTML };
         return { type: "html", html: node.querySelector("[name=html]").innerHTML };
       });
     }
     function readVisual() {
-      if (!parsed) return form.main.value;
+      if (!parsed) return pageField(form, "main").value;
       parsed.heading = form.querySelector("[name=heading]").value.trim();
       parsed.lead = form.querySelector("[name=lead]").value.trim();
       parsed.kicker = form.querySelector("[name=kicker]").value.trim();
@@ -1448,8 +1452,8 @@
             });
             node.appendChild(listNode);
           } else if (block.type === "card") {
-            node.insertAdjacentHTML("beforeend", '<label class="field">Tiêu đề thẻ<input name="title"></label>');
-            node.querySelector("[name=title]").value = block.title || "";
+            node.insertAdjacentHTML("beforeend", '<label class="field">Tiêu đề thẻ<input name="card-title"></label>');
+            node.querySelector("[name=card-title]").value = block.title || "";
             var cardTools = document.createElement("div");
             cardTools.className = "row";
             [["Đậm", "bold"], ["Nghiêng", "italic"], ["Liên kết", "link"]].forEach(function (pair) {
@@ -1560,9 +1564,9 @@
     });
     form.querySelector("#toggle-html").addEventListener("click", function () {
       htmlMode = !htmlMode;
-      if (htmlMode) form.main.value = parsed ? readVisual() : form.main.value;
-      else if (canVisualEdit(form.main.value)) {
-        parsed = parseArticle(form.main.value);
+      if (htmlMode) pageField(form, "main").value = parsed ? readVisual() : pageField(form, "main").value;
+      else if (canVisualEdit(pageField(form, "main").value)) {
+        parsed = parseArticle(pageField(form, "main").value);
         paintVisual();
       }
       form.querySelector("#visual-edit").hidden = htmlMode;
@@ -1573,13 +1577,14 @@
       event.preventDefault();
       var msg = form.querySelector("#save-msg");
       try {
-        var main = htmlMode || !parsed ? form.main.value : readVisual();
-        if (!form.title.value.trim() || !String(main).trim()) throw new Error("Tiêu đề và nội dung không được trống.");
-        await api("/api/page", { method: "POST", body: JSON.stringify({ path: currentPath, title: form.title.value.trim(), description: form.description.value.trim(), canonical: form.canonical.value.trim(), main: main }) });
+        var main = htmlMode || !parsed ? pageField(form, "main").value : readVisual();
+        var title = pageField(form, "title").value.trim();
+        if (!title || !String(main).trim()) throw new Error("Tiêu đề và nội dung không được trống.");
+        await api("/api/page", { method: "POST", body: JSON.stringify({ path: currentPath, title: title, description: pageField(form, "description").value.trim(), canonical: pageField(form, "canonical").value.trim(), main: main }) });
         var found = pages.find(function (page) { return page.path === currentPath; });
-        if (found) found.title = form.title.value.trim();
+        if (found) found.title = title;
         if (parsed) parsed.raw = main;
-        form.main.value = main;
+        pageField(form, "main").value = main;
         paintList();
         say(msg, remote ? "Đã lưu trên Supabase." : "Đã lưu trang.", true);
       } catch (error) {
@@ -1608,10 +1613,10 @@
     var data = await api("/api/page?path=" + encodeURIComponent(file));
     currentPath = file;
     form.hidden = false;
-    form.title.value = data.title || "";
-    form.description.value = data.description || "";
-    form.canonical.value = data.canonical || "";
-    form.main.value = data.main.trim();
+    pageField(form, "title").value = data.title || "";
+    pageField(form, "description").value = data.description || "";
+    pageField(form, "canonical").value = data.canonical || "";
+    pageField(form, "main").value = data.main.trim();
     form.querySelector("#edit-path").textContent = file;
     form.querySelector("#edit-open").href = file;
     form.querySelector("#delete-page").hidden = !isArticlePath(file);
