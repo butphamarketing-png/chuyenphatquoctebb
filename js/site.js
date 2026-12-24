@@ -227,10 +227,11 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
   if (!phones.length || !zalo) return;
   var path = location.pathname.replace(/\\/g, "/");
   var mapLabel = "Bản đồ";
-  if (/\/en\//.test(path)) mapLabel = "Map";
-  else if (/\/ko\//.test(path)) mapLabel = "지도";
-  else if (/\/ja\//.test(path)) mapLabel = "地図";
-  else if (/\/zh-tw\//.test(path)) mapLabel = "地圖";
+  var callLabel = "Gọi";
+  if (/\/en\//.test(path)) { mapLabel = "Map"; callLabel = "Call"; }
+  else if (/\/ko\//.test(path)) { mapLabel = "지도"; callLabel = "전화"; }
+  else if (/\/ja\//.test(path)) { mapLabel = "地図"; callLabel = "電話"; }
+  else if (/\/zh-tw\//.test(path)) { mapLabel = "地圖"; callLabel = "致電"; }
   var phoneSvg = '<span class="mark phone"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg></span>';
   var zaloSvg = '<span class="mark zalo"><svg width="22" height="22" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#0068FF"/><text x="18" y="22" text-anchor="middle" fill="#fff" font-size="9" font-family="Arial,sans-serif" font-weight="700">Zalo</text></svg></span>';
   var mapSvg = '<span class="mark map"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg></span>';
@@ -249,7 +250,7 @@ document.querySelectorAll(".nav-item > a").forEach((link) => {
   bar.classList.add("dock");
   var nodes = [
     link(zalo.href, "Zalo", zaloSvg, true),
-    link("tel:0941192193", "0941 192 193", phoneSvg, false),
+    link("tel:0941192193", callLabel, phoneSvg, false),
     link(
     "https://www.google.com/maps/search/?api=1&query=10.869261741638184,106.61080932617188",
     mapLabel,

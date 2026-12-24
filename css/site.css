@@ -653,7 +653,7 @@ footer.site h3::after {
   .quote-text { font-size: 16px; }
   .consult-grid, .consult-row { grid-template-columns: 1fr; }
   .consult-title { font-size: 28px; }
-  .carrier-stage { margin: 0 -16px; overflow: hidden; touch-action: pan-y; }
+  .carrier-stage { margin: 0; overflow: hidden; touch-action: pan-y; }
   .carriers {
     display: flex;
     gap: 10px;
@@ -662,12 +662,12 @@ footer.site h3::after {
     align-items: stretch;
   }
   .carrier {
-    flex: 0 0 64%;
-    transform: scale(.92);
+    flex: 0 0 88%;
+    transform: scale(.96);
     opacity: .8;
     transform-origin: center center;
   }
-  .carrier:hover { transform: scale(.92); box-shadow: 0 10px 28px rgba(16, 42, 67, .06); }
+  .carrier:hover { transform: scale(.96); box-shadow: 0 10px 28px rgba(16, 42, 67, .06); }
   .carrier.is-on,
   .carrier.is-on:hover {
     transform: scale(1);
@@ -699,9 +699,60 @@ footer.site h3::after {
   h1 { font-size: 30px; }
   .country-grid { grid-template-columns: 1fr 1fr; }
   .callbar:not(.dock) { display: grid; }
-  body { padding-bottom: 28px; }
-  .to-top { bottom: 18px; right: 16px; }
-  .callbar.dock a { animation: none; }
+  .callbar.dock {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    align-items: stretch;
+    background: rgba(255, 255, 255, .97);
+    border-top: 1px solid var(--line);
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+    box-shadow: 0 -10px 24px rgba(0, 49, 116, .08);
+  }
+  .callbar.dock a {
+    width: auto;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #f3f7fb;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: none;
+    animation: none;
+  }
+  .callbar.dock a span:last-child {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip: auto;
+    overflow: visible;
+    white-space: nowrap;
+  }
+  .callbar.dock .mark,
+  .callbar.dock .mark.zalo svg { width: 26px; height: 26px; }
+  .callbar.dock a[href*="zalo"] span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .to-top { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); right: 14px; }
+  html.motion .banner img,
+  html.motion .banner img.on { transform: none; }
+  html.motion [data-reveal]:not(.in) { opacity: 1; transform: none; }
+  html.motion [data-reveal].in { animation: none; }
   main, .panel, .lead-scroll { max-width: 100%; }
   .lead-table { overflow-x: auto; }
   iframe { max-width: 100%; }
@@ -709,16 +760,6 @@ footer.site h3::after {
 @media (max-width: 720px) {
   .loader-plane { width: 160px; animation-duration: .7s; }
   main { padding-right: 0; }
-  main .wrap,
-  footer.site .wrap {
-    width: calc(100% - 92px);
-    margin-left: 16px;
-    margin-right: 76px;
-  }
-  .callbar.dock { right: 10px; bottom: 72px; }
-  .callbar.dock a,
-  .callbar.dock .mark,
-  .callbar.dock .mark.zalo svg { width: 46px; height: 46px; }
   .logo img { height: 52px; }
   .header-inner { min-height: 64px; gap: 8px; }
   .phone { display: none; }
