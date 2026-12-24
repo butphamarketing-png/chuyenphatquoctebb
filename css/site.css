@@ -601,16 +601,20 @@ footer.site h3::after {
 }
 
 @media (max-width: 1040px) {
+  html { scroll-behavior: auto; }
   html, body { overflow-x: clip; }
-  .menu-btn { display: grid; place-items: center; }
-  .header-inner { flex-wrap: nowrap; min-height: 74px; padding: 8px 0; }
+  .menu-btn { display: grid; place-items: center; flex: 0 0 auto; }
+  .logo { flex: 0 0 auto; }
+  .header-inner { flex-wrap: wrap; min-height: 74px; padding: 8px 0; }
   .logo img { height: 68px; }
+  .header-actions { flex: 0 0 auto; }
   .header-actions .btn { padding: 8px 10px; font-size: 14px; white-space: nowrap; }
   .nav {
     display: none; flex-direction: column; align-items: stretch;
-    width: 100%; order: 5; gap: 0; padding-bottom: 8px;
+    flex: 1 0 100%; width: 100%; order: 5; gap: 0; padding-bottom: 8px;
   }
-  .nav.open { display: flex; }
+  .nav.open { display: flex; max-height: calc(100vh - 120px); overflow: auto; }
+  body:has(.nav.open) .callbar.dock { display: none; }
   .nav a, .nav-item > a { padding: 10px 0; border-bottom: 1px solid var(--line); }
   .menu { position: static; display: none; box-shadow: none; border: 0; padding: 0 0 0 12px; }
   .nav-item.open .menu { display: block; }
@@ -695,14 +699,26 @@ footer.site h3::after {
   h1 { font-size: 30px; }
   .country-grid { grid-template-columns: 1fr 1fr; }
   .callbar:not(.dock) { display: grid; }
-  body { padding-bottom: 0; }
+  body { padding-bottom: 28px; }
   .to-top { bottom: 18px; right: 16px; }
+  .callbar.dock a { animation: none; }
   main, .panel, .lead-scroll { max-width: 100%; }
   .lead-table { overflow-x: auto; }
   iframe { max-width: 100%; }
 }
 @media (max-width: 720px) {
-  main { padding-right: 58px; }
+  .loader-plane { width: 160px; animation-duration: .7s; }
+  main { padding-right: 0; }
+  main .wrap,
+  footer.site .wrap {
+    width: calc(100% - 92px);
+    margin-left: 16px;
+    margin-right: 76px;
+  }
+  .callbar.dock { right: 10px; bottom: 72px; }
+  .callbar.dock a,
+  .callbar.dock .mark,
+  .callbar.dock .mark.zalo svg { width: 46px; height: 46px; }
   .logo img { height: 52px; }
   .header-inner { min-height: 64px; gap: 8px; }
   .phone { display: none; }
@@ -781,7 +797,7 @@ body:has(.loader) { overflow: hidden; }
 }
 .loader-plane {
   position: absolute; z-index: 2; width: 230px; height: auto; left: -24%; top: 54%;
-  animation: plane-fly 3s linear forwards;
+  animation: plane-fly 1.1s linear forwards;
   filter: drop-shadow(0 10px 12px rgba(0, 49, 116, .18));
 }
 .loader-card { position: relative; z-index: 3; text-align: center; opacity: 0; }

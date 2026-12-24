@@ -78,9 +78,18 @@
         el.remove();
         return;
       }
-      window.setTimeout(function () { el.classList.add("logo-in"); }, 3000);
-      window.setTimeout(function () { el.classList.add("done"); }, 4500);
-      window.setTimeout(function () { el.remove(); }, 4950);
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var seen = false;
+      try { seen = sessionStorage.getItem("bb-loader") === "1"; } catch (error) {}
+      if (reduce || seen) {
+        el.remove();
+        return;
+      }
+      try { sessionStorage.setItem("bb-loader", "1"); } catch (error) {}
+      var mobile = window.matchMedia("(max-width: 720px)").matches;
+      window.setTimeout(function () { el.classList.add("logo-in"); }, mobile ? 700 : 1100);
+      window.setTimeout(function () { el.classList.add("done"); }, mobile ? 1100 : 1600);
+      window.setTimeout(function () { el.remove(); }, mobile ? 1450 : 2000);
     })();
   </script>
   <div class="topbar">

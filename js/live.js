@@ -60,7 +60,12 @@
     try {
       var client = freshClient();
       if (!client) return null;
-      var stored = await client.from("site_settings").select("value").eq("id", id).maybeSingle();
+      var stored = await Promise.race([
+        client.from("site_settings").select("value").eq("id", id).maybeSingle(),
+        new Promise(function (_, reject) {
+          window.setTimeout(function () { reject(new Error("timeout")); }, 1800);
+        })
+      ]);
       if (!stored.data || !stored.data.value) return null;
       return JSON.parse(stored.data.value);
     } catch (error) {
@@ -366,6 +371,7 @@
         var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
         if (target) target.scrollIntoView();
       }
+      document.dispatchEvent(new Event("bb:live"));
     });
   }
 
@@ -376,8 +382,15 @@
     });
   }
 
-  pull(1);
+  var lastPull = 0;
+  function pullFresh() {
+    lastPull = Date.now();
+    pull(1);
+  }
+  pullFresh();
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") pull(1);
+    if (document.visibilityState !== "visible") return;
+    if (Date.now() - lastPull < 20000) return;
+    pullFresh();
   });
 })();
